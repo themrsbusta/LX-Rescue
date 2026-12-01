@@ -1,0 +1,22 @@
+[Unit]
+Description=LX-Rescue read-only HTTP image server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+EnvironmentFile=/etc/lx-rescue/host.env
+ExecStart=/usr/local/libexec/lx-rescue-http
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+ReadOnlyPaths=/srv/lx-rescue/www
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+/artifacts/*
+/build.tempd/
+/certs/*.pem
+/private/
+/dist/
+/reports/
+*.tempd/
+__pycache__/
+*.py[cod]
+.DS_Store
+/vendor/alpine/*.tar.gz
+/vendor/alpine/packages/*.apk
+/vendor/alpine/packages/APKINDEX*.tar.gz

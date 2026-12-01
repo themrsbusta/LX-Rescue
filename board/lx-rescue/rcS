@@ -1,0 +1,57 @@
+#!/bin/busybox sh
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+export PATH
+umask 077
+echo "LX-Rescue Alpine x86_64 starting in RAM" >/dev/console
+/sbin/mdev -s
+echo /sbin/mdev >/proc/sys/kernel/hotplug
+
+dhcp_started=0
+
+start_dhcp() {
+    interface=$1
+    mac=$(/bin/cat "/sys/class/net/$interface/address" | /usr/bin/tr '[:upper:]' '[:lower:]')
+    mac_compact=$(printf '%s' "$mac" | /usr/bin/tr -d ':')
+    client_hostname="lx-rescue-$mac_compact"
+    /bin/hostname "$client_hostname"
+    /sbin/udhcpc -i "$interface" -p /run/udhcpc.pid -s /etc/udhcpc/lx-rescue.script -b -x "hostname:$client_hostname" >/dev/console 2>&1 &
+    echo "LX-Rescue DHCP requested on $interface as $client_hostname" >/dev/console
+    dhcp_started=1
+}
+
+# Load the curated Alpine NIC modules before network discovery. This includes
+# legacy AMD PCnet (PCI 1022:2000), VMware vmxnet3 and virtio_net; modprobe
+# resolves and loads each module's signed-release dependency closure.
+while IFS= read -r module; do
+    case "$module" in ''|\#*) continue ;; esac
+    /sbin/modprobe "$module" >/dev/null 2>&1 || echo "Module unavailable: $module" >/dev/console
+    if [ "$dhcp_started" -eq 0 ]; then
+        for net_path in /sys/class/net/*; do
+            [ -e "$net_path/device" ] || continue
+            interface=$(basename "$net_path")
+            [ "$interface" = lo ] && continue
+            /sbin/ip link set dev "$interface" up 2>/dev/null || continue
+            start_dhcp "$interface"
+            break
+        done
+    fi
+done </etc/lx-rescue/modules
+
+if [ "$dhcp_started" -eq 0 ]; then
+    attempt=0
+    while [ "$attempt" -lt 30 ]; do
+        for net_path in /sys/class/net/*; do
+            [ -e "$net_path/device" ] || continue
+            interface=$(basename "$net_path")
+            [ "$interface" = lo ] && continue
+            /sbin/ip link set dev "$interface" up 2>/dev/null || continue
+            start_dhcp "$interface"
+            break
+        done
+        [ "$dhcp_started" -eq 1 ] && break
+        attempt=$((attempt + 1))
+        /bin/sleep 1
+    done
+fi
+
+[ "$dhcp_started" -eq 1 ] || echo "LX-Rescue: no supported Ethernet interface found" >/dev/console
