@@ -70,7 +70,7 @@ The discovery callback reports the booted client's IP, MAC, hostname, and SSH pu
 
 ## Source and reproduction
 
-The source tree is browsable in this repository. It includes the initramfs filesystem scripts, kernel configuration, selected module list, PXE and dnsmasq templates, systemd units, assembly/deployment scripts, tests, and license inventory. The kernel and Alpine packages are pinned to verified prebuilt inputs; source reproduction assembles these inputs without compiling the kernel or userspace components.
+The source tree is browsable in this repository. It includes the initramfs filesystem scripts, kernel configuration, selected module list, PXE and dnsmasq templates, systemd units, assembly/deployment scripts, tests, and license inventory. The matching GPL and LGPL source inputs, Alpine recipes, patches, configurations, and iPXE source are in the [`LX-Rescue-0.1.0-GPL-sources.tar.gz`](https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.0/LX-Rescue-0.1.0-GPL-sources.tar.gz) asset next to the original binary download. Verify it with `LX-Rescue-0.1.0-GPL-sources.SHA256SUMS`; the archive also contains an internal `SHA256SUMS` for its source files. The kernel and Alpine packages are pinned to verified prebuilt inputs; assembling the rescue image does not require compiling the kernel or userspace components.
 
 To fetch and verify those inputs and assemble the base image:
 
@@ -78,6 +78,8 @@ To fetch and verify those inputs and assemble the base image:
 python3 scripts/fetch-alpine-inputs.py
 sudo ./scripts/assemble-alpine.sh
 ```
+
+To validate and create the corresponding-source release asset for the unchanged v0.1.0 binary, run `python3 scripts/package-corresponding-sources.py`. The script checks the release archive digest, every pinned Alpine recipe file, every locally recorded source checksum, all required upstream source archives, and the iPXE source/binary checksums before packaging; it does not compile components. See [`SOURCE_DISTRIBUTION.md`](SOURCE_DISTRIBUTION.md) for the source coverage and future release procedure.
 
 The resulting root account is locked. Deployment personalizes a copy of the base initramfs with that server's private password hash and CA certificate. See [architecture](ARCHITECTURE.md), [license notices](THIRD_PARTY_NOTICES.md), and [validation results](VALIDATION.md).
 

@@ -1,0 +1,56 @@
+{
+  "component": "musl",
+  "upstream": "https://github.com/alpinelinux/aports",
+  "commit": "8f79d39391b46d6dbf1800fb68b8212a21d5ee2e",
+  "path": "main/musl",
+  "files": [
+    {
+      "path": "0001-add-stub-for-pthread_mutexattr_setprioceiling.patch",
+      "sha256": "b2067680c66af9eb9f4fdc1fa5d9337a9fd62bdab2c437b416aa97d79eb884ee"
+    },
+    {
+      "path": "APKBUILD",
+      "sha256": "22c5adb3f3b68ab84e5ff7d20df68447063d1ecb5c7b39afd5a04a1dfd444a35"
+    },
+    {
+      "path": "CVE-2026-107891.patch",
+      "sha256": "0cf0090ab433e8f9ed08ae03a0c93aff557c1d3e347260f62a61a10281f5333b"
+    },
+    {
+      "path": "CVE-2026-40200.patch",
+      "sha256": "1ee29f64f9ca8e8ad7c349779d661ff6b52126a27575d3586981357a52c406fb"
+    },
+    {
+      "path": "CVE-2026-6042.patch",
+      "sha256": "1d0be2e72b9d5bd16546b923aa8af861d271322f01644716a81823bec4065c99"
+    },
+    {
+      "path": "__stack_chk_fail_local.c",
+      "sha256": "299a7d75a09de3e2e11e7fb4acc3182e4a14e868093d2f30938fce9bfcff13da"
+    },
+    {
+      "path": "fix-loongarch64-zero-len-extcontext.patch",
+      "sha256": "92c8e965798ed516c15cb2a4e7c4ac45ec1eb68b6abff16c73adff2a3bae1b14"
+    },
+    {
+      "path": "getconf.c",
+      "sha256": "d87d0cbb3690ae2c5d8cc218349fd8278b93855dd625deaf7ae50e320aad247c"
+    },
+    {
+      "path": "getent.c",
+      "sha256": "a6171c2db641cdd99c164169d3c5c6ca323617483cedec4cbbe3eb39c5834df0"
+    },
+    {
+      "path": "handle-aux-at_base.patch",
+      "sha256": "2a65e03b94217063d72fe998e5fb2e25cd01716078a3ba1b0ab574ab205111e6"
+    },
+    {
+      "path": "iconv.c",
+      "sha256": "f79a2930a2e5bb0624321589edf8b889d1e9b603e01e6b7ae214616605b3fdd7"
+    },
+    {
+      "path": "ldconfig",
+      "sha256": "7065021e04a5060957b5c6907af671a7028230d91927fb0c25892cadd9312b7c"
+    }
+  ]
+}

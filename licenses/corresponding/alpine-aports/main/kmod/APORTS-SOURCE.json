@@ -1,0 +1,16 @@
+{
+  "component": "kmod",
+  "upstream": "https://github.com/alpinelinux/aports",
+  "commit": "206e7b39f7884d62a174aba4d33a42454518c1c2",
+  "path": "main/kmod",
+  "files": [
+    {
+      "path": "APKBUILD",
+      "sha256": "10c5f49690900cd4458a52158ca422ccbcc54cf0ced78fc452b900e59a154b55"
+    },
+    {
+      "path": "kmod.trigger",
+      "sha256": "ffa9c255f44ed83911be3b76e2dc0c2e11b9f044ed31b715bf53c2b6c8d15d3b"
+    }
+  ]
+}

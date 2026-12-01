@@ -1,0 +1,48 @@
+{
+  "component": "dropbear",
+  "upstream": "https://github.com/alpinelinux/aports",
+  "commit": "e56a1d711fb2dd69206223dcdfd609d91d40ad02",
+  "path": "main/dropbear",
+  "files": [
+    {
+      "path": "APKBUILD",
+      "git_blob_sha1": "619c2db031112a6d3678653585ac46066f66c890",
+      "sha256": "17990f2ec44bf1895f7442245d3c162b643805cbb757c72e9b556d15268c83b1"
+    },
+    {
+      "path": "dropbear-fix-utmp.patch",
+      "git_blob_sha1": "08fa3112e6a6c7d6eb4c5e43680189e08668e9b2",
+      "sha256": "b621758504f63d7a97f2329cf902f03b05582861e445fb3159d4e52152b05027"
+    },
+    {
+      "path": "dropbear-options_sftp-server_path.patch",
+      "git_blob_sha1": "349228e2809b6b4a098d5086daa041027f5381b7",
+      "sha256": "cb244e0d239e8ef5ab14bb1424497c6589fcc59d2387959f2c3d0fcd264791c6"
+    },
+    {
+      "path": "dropbear-options_ssh_config.patch",
+      "git_blob_sha1": "503324d0d07a56a2bd29960965e5d47b43051ccb",
+      "sha256": "cd666375d14b0d6d57b019295f66c2a12adcbacf38bd42d0484f3f0689e730a1"
+    },
+    {
+      "path": "dropbear.confd",
+      "git_blob_sha1": "555f275d993c1cb8423f6b62fe2c2003b20df970",
+      "sha256": "e891255a49d408eb11514662faa4d724a1df27cc2ee90268507dbd2573b67334"
+    },
+    {
+      "path": "dropbear.initd",
+      "git_blob_sha1": "0aaf7dfa99f6cf2958082d8e13fe9363337fad0f",
+      "sha256": "f2aa5ac3a31bd9bebcdf4cf8312ec027330f39f9e23c24c90eeea215c5a02325"
+    },
+    {
+      "path": "dropbear.nft",
+      "git_blob_sha1": "5e8dd91edbb55754772af2302b84d1f82fefa9e4",
+      "sha256": "0ce03d23ced93fb40f37cd790780d2065e6021a27317797eeb5ce8a925f7c088"
+    },
+    {
+      "path": "new-config.h-location.patch",
+      "git_blob_sha1": "7bfbcd3664cd87f36a3c206dab4547fc950e77cd",
+      "sha256": "b675e6f008f2b6cd33a5a309a6c6e06998fd1da459a2e0cd2452e05c0d32a718"
+    }
+  ]
+}

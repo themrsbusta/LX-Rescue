@@ -96,11 +96,11 @@ def main() -> int:
     (ROOT / "licenses/alpine-packages.tsv").write_text("\n".join(package_rows) + "\n", encoding="utf-8")
     fixture = package_info(PACKAGES / "busybox-static-1.37.0-r31.apk")
     source_rows.append("\t".join((
-        fixture["name"], fixture["version"], fixture["license"], fixture["origin"], fixture["commit"],
+        fixture["name"] + " (test fixture; not distributed)", fixture["version"], fixture["license"], fixture["origin"], fixture["commit"],
         f"https://gitlab.alpinelinux.org/alpine/aports/-/tree/{fixture['commit']}", fixture["url"],
     )))
     source_rows.extend((
-        "linux-lts\t6.18.60-r0 (kernel release 6.18.60-0-lts)\tGPL-2.0-only\tlinux-lts\t105b835acd9971b9770fb61f5a1ddcc133c180dc\thttps://gitlab.alpinelinux.org/alpine/aports/-/tree/105b835acd9971b9770fb61f5a1ddcc133c180dc\thttps://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.60.tar.xz",
+        "linux-lts\t6.18.60-r0 (kernel release 6.18.60-0-lts)\tGPL-2.0-only\tlinux-lts\t105b835acd9971b9770fb61f5a1ddcc133c180dc\thttps://gitlab.alpinelinux.org/alpine/aports/-/tree/105b835acd9971b9770fb61f5a1ddcc133c180dc\thttps://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.tar.xz plus patch-6.18.60.patch.xz",
         "linux-firmware\t20260519-r0\tcustom (per-file WHENCE notices)\tlinux-firmware\t0d703a66341886130fe4e46c51cd4f161d8b96b8\thttps://gitlab.alpinelinux.org/alpine/aports/-/tree/0d703a66341886130fe4e46c51cd4f161d8b96b8\thttps://gitlab.com/kernel-firmware/linux-firmware/-/tree/20260519",
     ))
     (ROOT / "licenses/alpine-source-refs.tsv").write_text("\n".join(source_rows) + "\n", encoding="utf-8")

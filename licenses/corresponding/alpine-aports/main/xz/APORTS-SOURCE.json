@@ -1,0 +1,12 @@
+{
+  "component": "xz",
+  "upstream": "https://github.com/alpinelinux/aports",
+  "commit": "0c088d609f9fe69eedd6b4c7f4b99cdad847c20a",
+  "path": "main/xz",
+  "files": [
+    {
+      "path": "APKBUILD",
+      "sha256": "e66901db8f5fe99356c3ccda131290c2639a940238c998fec2ce30d7c06982c3"
+    }
+  ]
+}

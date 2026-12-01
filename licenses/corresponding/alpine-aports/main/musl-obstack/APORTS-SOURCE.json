@@ -1,0 +1,12 @@
+{
+  "component": "musl-obstack",
+  "upstream": "https://github.com/alpinelinux/aports",
+  "commit": "c9ccd9cb45c7c3cbeac15b2022206741010dcabe",
+  "path": "main/musl-obstack",
+  "files": [
+    {
+      "path": "APKBUILD",
+      "sha256": "deaa84345e03f7dac2ccc9e2f88db7d91fde491465e92a7d31010e83a143c218"
+    }
+  ]
+}

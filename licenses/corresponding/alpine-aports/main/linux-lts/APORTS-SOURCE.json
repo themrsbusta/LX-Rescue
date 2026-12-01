@@ -1,0 +1,92 @@
+{
+  "component": "linux-lts",
+  "upstream": "https://github.com/alpinelinux/aports",
+  "commit": "105b835acd9971b9770fb61f5a1ddcc133c180dc",
+  "path": "main/linux-lts",
+  "files": [
+    {
+      "path": "0001-powerpc-boot-wrapper-Add-z-notext-flag-for-ppc64le.patch",
+      "sha256": "5a69e7352716b95d15d37dac1682629b9f7f8b375bad12b4eae267bf928de067"
+    },
+    {
+      "path": "0001-x86-CPU-AMD-avoid-printing-reset-reasons-on-Xen-domU.patch",
+      "sha256": "ca3a6ead247a6168fd4db8eea803715dca6f6a2451cc36356b6b2c223301fdd9"
+    },
+    {
+      "path": "0002-x86-Compress-vmlinux-with-zstd-19-instead-of-22.patch",
+      "sha256": "2b1433795c145ef1979d53806db17ce46d6c87df297c67db41c2ffad21374d12"
+    },
+    {
+      "path": "0003-kexec-add-kexec_load_disabled-boot-option.patch",
+      "sha256": "919d4e8fcb4f12a22f5224c9f012b9fcb544766830aadf19a2e15044adb3fb7b"
+    },
+    {
+      "path": "0004-objtool-respect-AWK-setting.patch",
+      "sha256": "2b5228aff141f02d67a3ed4c8e5c0cb9ca2c0aebf939badb472dd3a8fdb8fa3a"
+    },
+    {
+      "path": "0005-powerpc-config-defang-gcc-check-for-stack-protector-.patch",
+      "sha256": "37ee66d4894f1daf6086d5bf546b0f8640f8719895eeb647147f54a86f69deab"
+    },
+    {
+      "path": "APKBUILD",
+      "sha256": "96eeaf6d2838fde3a011d93a29388d03fa39b71d1a029434c1fc7a603259be5d"
+    },
+    {
+      "path": "lts.aarch64.config",
+      "sha256": "f99482d9ff4da95ee41412a8250eedca6e033dc65d0cf7c6f1588e3ec757c4ee"
+    },
+    {
+      "path": "lts.armv7.config",
+      "sha256": "a15c520b53136c5dd4e0f7fa126bea9af26b75ba009abf2ffa6322010ca5e1f6"
+    },
+    {
+      "path": "lts.loongarch64.config",
+      "sha256": "eb73b9253350c2b2e06ea40e87944c9e11af26e1b7503704b3ff91f354c9ff29"
+    },
+    {
+      "path": "lts.ppc64le.config",
+      "sha256": "3154ca131ed0b78be189b43392524d941a0eaeff520cb1cff1a06eeafe02484a"
+    },
+    {
+      "path": "lts.riscv64.config",
+      "sha256": "00a5d44cd8b662e6ca83c16532ea235a3695c1dc9975c7fb2aaee841727abdcf"
+    },
+    {
+      "path": "lts.s390x.config",
+      "sha256": "7d5e8db3d77678bc7103ffe3c479ff48e7fb429ff28c9ee9d639245140dd1e0f"
+    },
+    {
+      "path": "lts.x86.config",
+      "sha256": "05b8a95b96193acbc147adee934abf00510edcb973f8524d902a8eefea7338f4"
+    },
+    {
+      "path": "lts.x86_64.config",
+      "sha256": "b8e24fc6b8bf6c603c0537bbc3440adb0d72c17843a1970a7b906452f6499195"
+    },
+    {
+      "path": "sophgo-fixes.patch",
+      "sha256": "e462aecb428768a9c688055db1aa53e336e13fe113602c70a56706f5eb7302dc"
+    },
+    {
+      "path": "virt.aarch64.config",
+      "sha256": "120ebd889badde4bcaf394325aae2fab73ce2ef3c18d30ad40f9443b3ba26b69"
+    },
+    {
+      "path": "virt.armv7.config",
+      "sha256": "be2cbade202ac1f7314d8cde6a287e26280df24d8cff17884498dd26e059320a"
+    },
+    {
+      "path": "virt.ppc64le.config",
+      "sha256": "c958cd848ab19d8c702b1e57aa36cf7f0d258913d7fd9e54e6f0c57d4858ffc6"
+    },
+    {
+      "path": "virt.x86.config",
+      "sha256": "e25b0907879f6292d3e7805390fb2e6d475111c9583885232c39e8a449ff44e2"
+    },
+    {
+      "path": "virt.x86_64.config",
+      "sha256": "29227c7be79eab3e2b7d0a03b2d31634974983c24c892320a735406e80a60c67"
+    }
+  ]
+}

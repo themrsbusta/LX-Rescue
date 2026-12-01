@@ -1,0 +1,12 @@
+{
+  "component": "pax-utils",
+  "upstream": "https://github.com/alpinelinux/aports",
+  "commit": "c61801eeacb3ffcd9c2025b09e402153bb93fb39",
+  "path": "main/pax-utils",
+  "files": [
+    {
+      "path": "APKBUILD",
+      "sha256": "f33df75f467601dcd73038b4e15029de60338a5f3f7d9a37574475a723b07c20"
+    }
+  ]
+}

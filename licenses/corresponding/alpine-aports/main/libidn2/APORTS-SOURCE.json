@@ -1,0 +1,12 @@
+{
+  "component": "libidn2",
+  "upstream": "https://github.com/alpinelinux/aports",
+  "commit": "8240e09aa2fdd8f9979b2016be082273965aff0c",
+  "path": "main/libidn2",
+  "files": [
+    {
+      "path": "APKBUILD",
+      "sha256": "b10c820249ffdf9eea4864bee27618a56163a297f06708362203d553de54a34a"
+    }
+  ]
+}

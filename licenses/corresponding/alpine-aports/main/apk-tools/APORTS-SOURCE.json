@@ -1,0 +1,16 @@
+{
+  "component": "apk-tools",
+  "upstream": "https://github.com/alpinelinux/aports",
+  "commit": "13685e8f2cf1c103cbba2fb9efcfcf19f4918df0",
+  "path": "main/apk-tools",
+  "files": [
+    {
+      "path": "APKBUILD",
+      "sha256": "092d5c1a4957bf585a4c9d27a7c68cfa07e54cffeac57b1eec154675d54d50b0"
+    },
+    {
+      "path": "repo-hash-sha1.patch",
+      "sha256": "0ef3ecc88a5c627ee9486632bbc26e66dd0073e6a9be0c143b25c6e366162df0"
+    }
+  ]
+}

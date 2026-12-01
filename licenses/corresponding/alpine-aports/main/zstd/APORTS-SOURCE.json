@@ -1,0 +1,16 @@
+{
+  "component": "zstd",
+  "upstream": "https://github.com/alpinelinux/aports",
+  "commit": "8875de0237da8c118a74218f07ab60adf722e419",
+  "path": "main/zstd",
+  "files": [
+    {
+      "path": "APKBUILD",
+      "sha256": "418873670324cb2f912852991888a3b834d2cd3717050d9a861b1ce3ec9e28b4"
+    },
+    {
+      "path": "fix-32bit-multithread-tests_patch",
+      "sha256": "8811df81d040f18c4e38622932327804e2268890d47ff7d95dc365a21dcde54c"
+    }
+  ]
+}

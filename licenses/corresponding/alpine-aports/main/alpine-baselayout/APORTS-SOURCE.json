@@ -1,0 +1,76 @@
+{
+  "component": "alpine-baselayout",
+  "upstream": "https://github.com/alpinelinux/aports",
+  "commit": "60a7585bbab2fa0f762504eb617dbca90216e31f",
+  "path": "main/alpine-baselayout",
+  "files": [
+    {
+      "path": "20locale.sh",
+      "sha256": "284a6ef56ab97a13a777c6b01ae14f2cc3d2b7a29c19e750e622e70cc3c73186"
+    },
+    {
+      "path": "APKBUILD",
+      "sha256": "aef255516b71e39109860b92eb027a0986d90197427fb93ec91ebcd04bf59763"
+    },
+    {
+      "path": "aliases.conf",
+      "sha256": "3ebaba946f213670170c7d69949f690a3854553bd0b1560f1d980cba4c83a942"
+    },
+    {
+      "path": "alpine-baselayout.post-install",
+      "sha256": "dd30b63bfbe4f7d8085f57840e15b84015b3518d6f282a3e0924f73a61000016"
+    },
+    {
+      "path": "alpine-baselayout.post-upgrade",
+      "sha256": "53f570f015ac2086597ab62accc6ad08600e2994577ac622263f17e9de39d2e2"
+    },
+    {
+      "path": "alpine-baselayout.pre-install",
+      "sha256": "28ecff91a36f438ca26bc8cc08d857863378aa94eab399a1f413e52501b86f85"
+    },
+    {
+      "path": "alpine-baselayout.pre-upgrade",
+      "sha256": "3f35fa5402d397389f366e8934ba0f800a017a149f4281dc8c22762419e47e10"
+    },
+    {
+      "path": "blacklist.conf",
+      "sha256": "0e9ab848289bfb20b9b066d05c8b1383a7c92b97ff8072a50806054b5d3fd739"
+    },
+    {
+      "path": "color_prompt.sh.disabled",
+      "sha256": "ba24425c6864a5d17fa0fdaf914c4d21419e47c4d62080c33830af059fe46617"
+    },
+    {
+      "path": "crontab",
+      "sha256": "575d810a9fae5f2f0671c9b2c0ce973e46c7207fbe5cb8d1b0d1836a6a0470e3"
+    },
+    {
+      "path": "group",
+      "sha256": "6fb6ab5a5526e6f4896b70c7e3c350fd475158a1f0d7b5fc0f3f9bd57f1c3be8"
+    },
+    {
+      "path": "hier.7",
+      "sha256": "8a91913d8a05ad57316355ee74d966210a6eae7bd850d46dac53e799d3981cc2"
+    },
+    {
+      "path": "i386.conf",
+      "sha256": "6c46c4cbfb8b7594f19eb94801a350fa2221ae9ac5239a8819d15555caa76ae8"
+    },
+    {
+      "path": "inittab",
+      "sha256": "7326d8ad56bf5fea63b1ca516a747ff6e6723e25ae84a93c31620b03de6c001d"
+    },
+    {
+      "path": "passwd",
+      "sha256": "31a94f06f17bc3b9085fccab1d0fa6ee9e79c4a1e4d91f617fa5de95863be015"
+    },
+    {
+      "path": "profile",
+      "sha256": "87e8643d3ce156de0c09370d4d39446f30bd00d264bea248abc191c4d7b9df3e"
+    },
+    {
+      "path": "usr_merge_nag.sh",
+      "sha256": "ffab41e32add88a13483309172c22da013f50a82bc552b488765254a6e92115c"
+    }
+  ]
+}

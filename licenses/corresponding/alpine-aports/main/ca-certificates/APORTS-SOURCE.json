@@ -1,0 +1,20 @@
+{
+  "component": "ca-certificates",
+  "upstream": "https://github.com/alpinelinux/aports",
+  "commit": "e78f5987166c6ffbe23f6472e2e8f040298fe2da",
+  "path": "main/ca-certificates",
+  "files": [
+    {
+      "path": "APKBUILD",
+      "sha256": "7b35fb8e11790105578f47d57a3b22831227b0d8ad7d064e575bad146023f3da"
+    },
+    {
+      "path": "ca-certificates.post-deinstall",
+      "sha256": "9523860edc396093bd41270c6e33a569a30657e2ffd729829514ee6b6d54d652"
+    },
+    {
+      "path": "ca-certificates.trigger",
+      "sha256": "1bf77c8eae3220b1bd7dd86561d0899315f51d72257c1aeb4066072ed4304fe5"
+    }
+  ]
+}
