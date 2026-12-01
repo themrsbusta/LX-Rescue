@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+: "${LX_RESCUE_BIND_IP:?LX_RESCUE_BIND_IP is required}"
+: "${LX_RESCUE_HTTP_PORT:=8088}"
+case "$LX_RESCUE_HTTP_PORT" in ''|*[!0-9]*) echo "Invalid LX_RESCUE_HTTP_PORT" >&2; exit 1 ;; esac
+[ "$LX_RESCUE_HTTP_PORT" -ge 1 ] && [ "$LX_RESCUE_HTTP_PORT" -le 65535 ] || {
+	echo "LX_RESCUE_HTTP_PORT is outside the valid range" >&2
+	exit 1
+}
+exec /usr/bin/python3 -m http.server "$LX_RESCUE_HTTP_PORT" --bind "$LX_RESCUE_BIND_IP" --directory /srv/lx-rescue/www

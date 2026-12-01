@@ -1,0 +1,24 @@
+[Unit]
+Description=LX-Rescue HTTPS client-discovery service
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=lx-rescue-keyd
+Group=lxrescue-keys
+EnvironmentFile=/etc/lx-rescue/host.env
+ExecStart=/usr/bin/python3 /usr/local/libexec/lx-rescue-hostkey.py --bind ${LX_RESCUE_BIND_IP} --port ${LX_RESCUE_HOSTKEY_PORT} --interface ${LX_RESCUE_INTERFACE} --discovery-file /var/lib/lx-rescue/discovery/clients.json --certificate /etc/lx-rescue/pki/server.crt --private-key /etc/lx-rescue/pki/server.key
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadOnlyPaths=/etc/lx-rescue/pki
+ReadWritePaths=/var/lib/lx-rescue/discovery
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,58 @@
+#!/bin/busybox sh
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+export PATH
+
+mask_to_prefix() {
+    printf '%s\n' "$1" | /usr/bin/awk -F. '{
+        prefix = 0
+        for (octet = 1; octet <= 4; octet++) {
+            value = $octet
+            for (bit = 0; bit < 8; bit++) {
+                if (value >= 128) prefix++
+                value = (value * 2) % 256
+            }
+        }
+        print prefix
+    }'
+}
+
+kernel_arg() {
+    /bin/grep -o "$1=[^ ]*" /proc/cmdline | /usr/bin/cut -d= -f2 | /usr/bin/head -n 1
+}
+
+start_discovery_agent() {
+    if [ -s /run/lx-rescue-discovery.pid ]; then
+        pid=$(/bin/cat /run/lx-rescue-discovery.pid)
+        /bin/kill -0 "$pid" 2>/dev/null && return 0
+        /bin/rm -f /run/lx-rescue-discovery.pid
+    fi
+
+    server=$(kernel_arg lxrescue.server)
+    port=$(kernel_arg lxrescue.port)
+    [ -n "$port" ] || port=8445
+    # Missing or invalid callback settings must not block boot-time SSH.
+    /usr/sbin/lx-rescue-discovery-agent "$server" "$port" "$interface" >/run/lx-rescue-discovery.log 2>&1 &
+    printf '%s\n' "$!" >/run/lx-rescue-discovery.pid
+    return 0
+}
+
+case "$1" in
+    deconfig)
+        /sbin/ip addr flush dev "$interface" 2>/dev/null || true
+        ;;
+    bound|renew)
+        [ -n "$subnet" ] || subnet=255.255.255.0
+        prefix=$(mask_to_prefix "$subnet")
+        /sbin/ip addr flush dev "$interface" 2>/dev/null || true
+        /sbin/ip addr add "$ip/$prefix" dev "$interface"
+        /sbin/ip link set dev "$interface" up
+        gateway=$(printf '%s\n' "$router" | /usr/bin/awk '{print $1}')
+        [ -z "$gateway" ] || /sbin/ip route replace default via "$gateway" dev "$interface"
+        printf '%s\n' "$dns" | /usr/bin/awk '{ for (i = 1; i <= NF; i++) print "nameserver " $i }' >/run/resolv.conf
+        /bin/ln -snf /run/resolv.conf /etc/resolv.conf
+        printf 'LX-Rescue DHCP lease: %s on %s (%s)\n' "$ip" "$interface" "$(/bin/cat /sys/class/net/"$interface"/address)" >/dev/console
+        start_discovery_agent
+        ;;
+esac
+
+exit 0

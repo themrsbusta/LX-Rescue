@@ -1,0 +1,13 @@
+#!ipxe
+dhcp || goto failed
+# Do not expose the downloaded boot script in iPXE's UEFI "magic initrd".
+imgfree
+set base http://@HOST_IP@:@HTTP_PORT@/lx-rescue/0.1.0
+kernel ${base}/bzImage console=tty0 rdinit=/init lxrescue.server=@HOST_IP@ lxrescue.port=@HOSTKEY_PORT@ reboot=kbd
+initrd ${base}/initramfs.cpio.gz
+boot
+
+:failed
+echo LX-Rescue network boot failed
+sleep 5
+reboot

@@ -1,0 +1,56 @@
+# PXE deployment
+
+The deployer starts three LX-Rescue services on one explicitly selected client-LAN interface:
+
+- `lx-rescue-pxe-proxy.service`: dnsmasq proxy DHCP and read-only TFTP.
+- `lx-rescue-http.service`: read-only HTTP delivery of the kernel, initramfs, iPXE EFI binary, and boot script.
+- `lx-rescue-hostkey.service`: HTTPS discovery-only endpoint.
+
+The LAN's current DHCP server remains authoritative and assigns all client leases. LX-Rescue does not edit its configuration, issue leases, or require client MAC preregistration or DHCP reservations. The deployment binds proxy PXE traffic to the selected interface and does not restart unrelated services.
+
+## Configure and activate
+
+Extract the release package on the PXE server. Set `LX_RESCUE_INTERFACE` to the Ethernet interface attached to the client LAN, then run:
+
+```sh
+sudo LX_RESCUE_INTERFACE=enp1s0 ./scripts/deploy-pxe.sh
+```
+
+The script obtains the current IPv4 address and subnet from that interface, renders the PXE and dnsmasq configuration, and validates the dnsmasq and systemd configuration before activating the LX-Rescue units. The default image port is TCP `8088`; the default discovery port is TCP `8445`. Override them with `LX_RESCUE_HTTP_PORT` and `LX_RESCUE_HOSTKEY_PORT` if needed.
+
+The installer creates a private TLS CA/server identity and a random root password if those files do not already exist. The private files are stored under the deployment tree's ignored `private/` directory. `private/ssh-root-password` is mode `0600`. Retrieve that password through a local secure channel; it is not printed by the script or included in the public repository. The CA certificate is copied into the server's protected config and into the personalized initramfs; the CA and password hash are not in the public base image.
+
+## Boot file chain
+
+- Legacy BIOS: `undionly.kpxe` over TFTP.
+- UEFI PXE: `snponly.efi` over TFTP.
+- UEFI HTTP Boot: `snponly.efi` over the existing read-only HTTP service.
+- Second-stage iPXE: the global iPXE DHCP user-class/option rule returns an explicit HTTP boot-script URL.
+- Kernel and initramfs: fetched over HTTP using the rendered server IPv4 address and selected port.
+
+The URL is rendered at deployment time; it is never left empty or based on an unset `next-server` value. The proxy recognizes iPXE through its DHCP user class and option 175 so a second-stage client receives `boot.ipxe` instead of being sent back to the first-stage loader.
+
+## Client access
+
+After DHCP, the client starts root/password SSH on port 22 without waiting for the discovery server. Connect to the address assigned by the existing DHCP server:
+
+```sh
+ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@CLIENT_IP
+sftp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@CLIENT_IP
+```
+
+The deployment password is server-specific. The SSH host key is created in RAM and changes after each reboot, so host fingerprint verification is not mandatory. The project is intended for trusted local networks. The HTTPS callback only reports the booted client's address, MAC, hostname, and SSH fingerprint; it never authorizes SSH and cannot block it.
+
+## DHCP and service preservation
+
+dnsmasq runs with `port=0` and `dhcp-range=<selected-subnet>,proxy`. It listens only on the chosen client-LAN interface for PXE proxy traffic and does not run a DNS resolver or allocate addresses. Check that no other PXE proxy already occupies that interface. If the dnsmasq syntax check or service start fails, the existing DHCP server remains the lease authority; inspect only the named LX-Rescue units and resolve the port/interface conflict before retrying.
+
+The deployer does not edit the DHCP server's config or restart the server's unrelated services. It does not modify camera services. Local-disk automount and automatic disk writes are not enabled.
+
+## Tests
+
+- `python3 scripts/test-qemu-pcnet-smoke.py` tests the prebuilt PCnet driver and automatic DHCP at 256 MiB.
+- `python3 scripts/test-libvirt-pcnet-integration.py` tests root/password SSH before and after discovery, remote commands, an uploaded static utility, and bidirectional transfer on an isolated libvirt network.
+- `sudo python3 scripts/test-qemu.py --nic pcnet` exercises the broader isolated BIOS/UEFI PXE and storage matrix. It requires QEMU, dnsmasq, iPXE/OVMF firmware, libvirt or TAP support, and local test credentials. Create those without activating PXE services by running `sudo ./scripts/generate-credentials.py private/ssh-root-password` and `sudo ./scripts/create-pxe-pki.sh` first.
+
+The public release image has a locked root account. The test scripts create temporary test credentials and do not use the deployment password from the server.
