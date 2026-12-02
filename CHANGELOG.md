@@ -1,8 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — On-demand Alpine packages
 
-- Updated every served versioned `boot.ipxe` path during deployment to the active image, so an existing DHCP server with an old hard-coded boot URL cannot silently start an obsolete initramfs. The DHCP service itself remains untouched.
+- Retained prebuilt Alpine apk-tools, the installed package database, official signing keys, and v3.24 main/community repositories in the RAM initramfs.
+- Added on-demand `apk update` and `apk add lscpu`; installed tools and index caches disappear after reboot.
+- Preserved the complete network-driver coverage and reused the matching prebuilt Alpine kernel, modules, firmware, BusyBox, musl, and Dropbear.
+- Fixed HTTPS discovery for clients behind private routed subnets; callback source and reported client addresses are recorded separately, and reported SSH keys remain explicitly unverified.
+- Deployment continues to update old versioned PXE boot-script paths to the active image without changing the existing DHCP service.
+
+## Unreleased
 
 ## 0.1.2 — Generic network-driver fallback
 

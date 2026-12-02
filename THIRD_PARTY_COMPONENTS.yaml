@@ -2,16 +2,16 @@
   "schema_version": 1,
   "project": "LX-Rescue",
   "organization": "Panthera Research",
-  "release": "v0.1.2",
+  "release": "v0.2.0",
   "audit_basis": {
-    "binary_asset": "LX-Rescue-0.1.2-x86_64.tar.gz",
+    "binary_asset": "LX-Rescue-0.2.0-x86_64.tar.gz",
     "binary_asset_sha256": null,
-    "binary_asset_sha256_manifest": "LX-Rescue-0.1.2.SHA256SUMS",
+    "binary_asset_sha256_manifest": "LX-Rescue-0.2.0.SHA256SUMS",
     "kernel_sha256": "4b7fd8c62d98e10fec5cad572a2e5e4446ab8c83db06015521824556514581fc",
     "initramfs_sha256": "e8b13eeb4c305cf51055ff1d17bedbb8c9ba85ee5fdd180be98127d55c89c6d6",
     "rootfs": "initramfs extracted from the public release archive",
     "runtime_packages_audited": 39,
-    "regular_executable_library_and_module_files": 354,
+    "regular_executable_library_and_module_files": 355,
     "firmware_files": 101,
     "symlink_aliases_to_elf": 328,
     "compiler_used": false
@@ -49,9 +49,9 @@
       "license_spdx": "GPL-2.0-only",
       "license_expression": "GPL-2.0-only",
       "copyright_holder": "Alpine Linux contributors and per-file authors; see upstream notices.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "alpine-baselayout-3.7.2-r1.f0fcfdc2.apk",
       "source_artifact_sha256": "b41ddec2088fd7c794ab4fcd79945016d61eadcab56d2414c51463c8c13e7c65"
     },
@@ -68,9 +68,9 @@
       "license_spdx": "GPL-2.0-only",
       "license_expression": "GPL-2.0-only",
       "copyright_holder": "Alpine Linux contributors and per-file authors; see upstream notices.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "alpine-baselayout-data-3.7.2-r1.c6f9bded.apk",
       "source_artifact_sha256": "2eaa18c8535f6c50bd5846b1a3c27edd9b45a2672d81f13e1f8bf79bd18c41e3"
     },
@@ -118,16 +118,19 @@
       "exact_version": "3.0.9",
       "package_revision": "r0",
       "architecture": "x86_64",
-      "binary_paths": [],
+      "binary_paths": [
+        "/sbin/apk",
+        "/usr/lib/libapk.so.3.0.0"
+      ],
       "upstream_repository": "https://gitlab.alpinelinux.org/alpine/apk-tools",
       "upstream_source": "https://gitlab.alpinelinux.org/alpine/apk-tools",
       "aports_commit": "13685e8f2cf1c103cbba2fb9efcfcf19f4918df0",
       "license_spdx": "GPL-2.0-only",
       "license_expression": "GPL-2.0-only",
       "copyright_holder": "See upstream copyright and license notices; this package may contain multiple authors and holders.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "alpine-minirootfs-3.24.4-x86_64.tar.gz",
       "source_artifact_sha256": "cdaa38cb8de3537967ee5b6c9b6cd00cc962da2b018e6eea48696bb274923012"
     },
@@ -171,9 +174,9 @@
       "license_spdx": "GPL-2.0-only",
       "license_expression": "GPL-2.0-only",
       "copyright_holder": "BusyBox authors and contributors; see upstream file-level notices.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "busybox-1.37.0-r31.b5405ebc.apk",
       "source_artifact_sha256": "0e626fa97cf937fda7bba4ed4dde8e2f2dbb5083ac34e02180cec0c4eba9351b"
     },
@@ -190,9 +193,9 @@
       "license_spdx": "GPL-2.0-only",
       "license_expression": "GPL-2.0-only",
       "copyright_holder": "BusyBox authors and contributors; this package contributes applet links to the BusyBox binary.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "busybox-binsh-1.37.0-r31.5cbd14ac.apk",
       "source_artifact_sha256": "93f803ae5db6b729c0f66f4afba6e907ccc17d7d5f8b8c3d25bdb4636de2c48a"
     },
@@ -274,7 +277,7 @@
       "license_spdx": "MIT",
       "license_expression": "MIT",
       "copyright_holder": "Matt Johnston and Dropbear contributors; see the included upstream LICENSE.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Retain the original copyright, license and disclaimer notices; preserve upstream license choice and do not relicense under Panthera MIT.",
       "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; retain all embedded component notices",
       "source_artifact": "dropbear-2026.91-r0.1d841100.apk",
@@ -347,9 +350,9 @@
       "license_spdx": "GPL-2.0-only with UBDL and file-specific exceptions",
       "license_expression": "GPL-2.0-only with UBDL and file-specific exceptions",
       "copyright_holder": "iPXE project and individual contributors; retain file-specific license and copyright notices.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "source-12798ec.tar.gz",
       "source_artifact_sha256": "d86d01de6d216f8d51b0a388fa91326c4ce2ef3efff5b122d4c2c47e0593dd1d",
       "build_provenance": "See vendor/ipxe/2.0.0/BUILD-PROVENANCE.md; upstream release binaries were hash-compared against the published ipxeboot.tar.gz asset."
@@ -357,7 +360,7 @@
     {
       "component_name": "initramfs",
       "package_name": "initramfs",
-      "exact_version": "0.1.2",
+      "exact_version": "0.2.0",
       "package_revision": "not-separately-reported",
       "architecture": "x86_64",
       "binary_paths": [],
@@ -388,9 +391,9 @@
       "license_spdx": "GPL-2.0-or-later",
       "license_expression": "GPL-2.0-or-later",
       "copyright_holder": "kmod contributors; see upstream source-file notices.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "kmod-34.2-r1.f68ede4c.apk",
       "source_artifact_sha256": "8ea87ae02fa3b72acc841959d8e1d4b6f376f593da68b8fd877d07d87bd2cc67"
     },
@@ -400,18 +403,16 @@
       "exact_version": "3.0.9",
       "package_revision": "r0",
       "architecture": "x86_64",
-      "binary_paths": [
-        "/usr/lib/libapk.so.3.0.0"
-      ],
+      "binary_paths": [],
       "upstream_repository": "https://gitlab.alpinelinux.org/alpine/apk-tools",
       "upstream_source": "https://gitlab.alpinelinux.org/alpine/apk-tools",
       "aports_commit": "13685e8f2cf1c103cbba2fb9efcfcf19f4918df0",
       "license_spdx": "GPL-2.0-only",
       "license_expression": "GPL-2.0-only",
       "copyright_holder": "See upstream copyright and license notices; this package may contain multiple authors and holders.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "alpine-minirootfs-3.24.4-x86_64.tar.gz",
       "source_artifact_sha256": "cdaa38cb8de3537967ee5b6c9b6cd00cc962da2b018e6eea48696bb274923012"
     },
@@ -477,9 +478,9 @@
       "license_spdx": "GPL-2.0-or-later OR LGPL-3.0-or-later",
       "license_expression": "GPL-2.0-or-later OR LGPL-3.0-or-later",
       "copyright_holder": "GNU Project contributors; see source-file copyright notices.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "libidn2-2.3.8-r0.5800d14c.apk",
       "source_artifact_sha256": "7d038ac558dde464964b033ce5126dd2eaf84cc414dc15e77c5424a321d0ebee"
     },
@@ -562,9 +563,9 @@
       "license_spdx": "GPL-2.0-or-later OR LGPL-3.0-or-later",
       "license_expression": "GPL-2.0-or-later OR LGPL-3.0-or-later",
       "copyright_holder": "GNU Project contributors; see source-file copyright notices.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "libunistring-1.4.2-r0.f509c801.apk",
       "source_artifact_sha256": "3aa6030e603e34d96192742f327c0509f409c6769ce2e7b1463685dede38d714"
     },
@@ -1008,16 +1009,16 @@
       "license_spdx": "GPL-2.0-only",
       "license_expression": "GPL-2.0-only",
       "copyright_holder": "Linux kernel contributors; per-file attribution and SPDX identifiers are retained in the source tree.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "Alpine signed netboot archive",
       "source_artifact_sha256": "1502e776d9ce8cebd5e71f50b9b50b2779757409d4ee471011a56ec8c34951a8"
     },
     {
       "component_name": "lx-rescue-project",
       "package_name": "lx-rescue-project",
-      "exact_version": "0.1.2",
+      "exact_version": "0.2.0",
       "package_revision": "not-separately-reported",
       "architecture": "x86_64",
       "binary_paths": [
@@ -1079,9 +1080,9 @@
       "license_spdx": "GPL-2.0-or-later",
       "license_expression": "GPL-2.0-or-later",
       "copyright_holder": "See upstream copyright and license notices; this package may contain multiple authors and holders.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "musl-obstack-1.2.3-r2.044e3b10.apk",
       "source_artifact_sha256": "0bb29f7975b24f18170bf0ccbbf81e85e5ccf05f913544a6d7378f03da535852"
     },
@@ -1098,9 +1099,9 @@
       "license_spdx": "MIT AND BSD-2-Clause AND GPL-2.0-or-later",
       "license_expression": "MIT AND BSD-2-Clause AND GPL-2.0-or-later",
       "copyright_holder": "musl contributors and per-file authors; see source-file notices.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "musl-utils-1.2.6-r3.51372daa.apk",
       "source_artifact_sha256": "47263d05842c5e12d01e0369e5b5bea51733323501c00ca21968a5102de137ca"
     },
@@ -1161,9 +1162,9 @@
       "license_spdx": "GPL-2.0-only",
       "license_expression": "GPL-2.0-only",
       "copyright_holder": "pax-utils contributors; see upstream source-file notices.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "scanelf-1.3.9-r1.013f903d.apk",
       "source_artifact_sha256": "524e1c0b09bbf85a3474f98904dc30628472fcb0d37aa8f7201407f5c5e72c31"
     },
@@ -1203,9 +1204,9 @@
       "license_spdx": "GPL-2.0-only",
       "license_expression": "GPL-2.0-only",
       "copyright_holder": "BusyBox authors and contributors; see upstream file-level notices.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "ssl_client-1.37.0-r31.c220f4a5.apk",
       "source_artifact_sha256": "e578a140670e4cf9816117b0c2063632bf3754ecbe8fa593a7fd2b4039372bf0"
     },
@@ -1245,9 +1246,9 @@
       "license_spdx": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
       "license_expression": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
       "copyright_holder": "Tukaani Project contributors and per-file authors; see upstream notices.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "xz-libs-5.8.4-r0.8501065b.apk",
       "source_artifact_sha256": "ab362dd515ead04c31a6c302163248da7aa4813e283c971e6dd3f789b453a1d9"
     },
@@ -1287,9 +1288,9 @@
       "license_spdx": "BSD-3-Clause OR GPL-2.0-or-later",
       "license_expression": "BSD-3-Clause OR GPL-2.0-or-later",
       "copyright_holder": "Zstandard contributors and Meta Platforms, Inc.; see upstream notices.",
-      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
+      "source_availability": "Included in the matching corresponding-source release asset: https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz; exact Alpine APKBUILD and source hashes are included.",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary",
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary",
       "source_artifact": "zstd-libs-1.6.0-r1.7cb33099.apk",
       "source_artifact_sha256": "69243fd7b0633f20fee47ccf566ecfe2802a7a9d18700f10abc54aa8060774ab"
     }
@@ -1344,7 +1345,7 @@
     {
       "component_name": "lx-rescue-project",
       "package_name": "lx-rescue-project",
-      "exact_version": "0.1.2",
+      "exact_version": "0.2.0",
       "architecture": "x86_64",
       "binary_path": "/etc/init.d/rcS",
       "binary_sha256": "e5af964c8197182ad312ac62f50f2f3e0294eb6cdc5916119939401124793e66",
@@ -1374,7 +1375,7 @@
     {
       "component_name": "lx-rescue-project",
       "package_name": "lx-rescue-project",
-      "exact_version": "0.1.2",
+      "exact_version": "0.2.0",
       "architecture": "x86_64",
       "binary_path": "/etc/udhcpc/lx-rescue.script",
       "binary_sha256": "a32effefddf25c6942bfb7ae10b94d338fc836197567f81ab396f438a2472310",
@@ -1389,7 +1390,7 @@
     {
       "component_name": "lx-rescue-project",
       "package_name": "lx-rescue-project",
-      "exact_version": "0.1.2",
+      "exact_version": "0.2.0",
       "architecture": "x86_64",
       "binary_path": "/init",
       "binary_sha256": "96865e145f8d7cf74ce3c3b5e5c95fe0901d50767d67685d13271b2a68a314e9",
@@ -8365,6 +8366,29 @@
       "module_license_note": "MODULE_LICENSE is a kernel-loader compatibility tag, not a replacement for the per-source SPDX notice."
     },
     {
+      "component_name": "apk-tools",
+      "package_name": "apk-tools",
+      "exact_version": "3.0.9-r0",
+      "architecture": "x86_64",
+      "binary_path": "/sbin/apk",
+      "binary_sha256": "11618d6b74dd157d1e42e6d946815fb205dd74889560a55fc4a20ce2db18ed40",
+      "file_kind": "ELF executable or shared object",
+      "license_spdx": "GPL-2.0-only",
+      "license_expression": "GPL-2.0-only",
+      "copyright_holder": "See upstream copyright and license notices; this package may contain multiple authors and holders.",
+      "source_availability": "Exact source path is retained in the LX-Rescue project tree.",
+      "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
+      "compliance_status": "PASS",
+      "elf_type": "DYN",
+      "needed_libraries": [
+        "libapk.so.3.0.0",
+        "libc.musl-x86_64.so.1",
+        "libz.so.1"
+      ],
+      "linkage_description": "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-musl-x86_64.so.1, BuildID[sha1]=b388bd386e961d793f829b3389e87121e09162f4, stripped",
+      "linkage": "dynamic"
+    },
+    {
       "component_name": "musl",
       "package_name": "musl",
       "exact_version": "1.2.6-r3",
@@ -8646,8 +8670,8 @@
       "linkage": "dynamic"
     },
     {
-      "component_name": "libapk",
-      "package_name": "libapk",
+      "component_name": "apk-tools",
+      "package_name": "apk-tools",
       "exact_version": "3.0.9-r0",
       "architecture": "x86_64",
       "binary_path": "/usr/lib/libapk.so.3.0.0",
@@ -9154,7 +9178,7 @@
     {
       "component_name": "lx-rescue-project",
       "package_name": "lx-rescue-project",
-      "exact_version": "0.1.2",
+      "exact_version": "0.2.0",
       "architecture": "x86_64",
       "binary_path": "/usr/sbin/lx-rescue-discovery-agent",
       "binary_sha256": "8320d817b02472508c658380680db5f330c3943546449debd845a52711641477",
@@ -9169,7 +9193,7 @@
     {
       "component_name": "lx-rescue-project",
       "package_name": "lx-rescue-project",
-      "exact_version": "0.1.2",
+      "exact_version": "0.2.0",
       "architecture": "x86_64",
       "binary_path": "/usr/sbin/lx-rescue-load-network-drivers",
       "binary_sha256": "52f9348ab2584c1d0812b09794a8fef82d13d5fdc6982429d47b20c1fd33b720",
@@ -9207,14 +9231,14 @@
       "license_spdx": "GPL-2.0-only",
       "license_exception_notices": null,
       "copyright_holder": "Linux kernel contributors; per-file attribution and SPDX identifiers are retained in the source tree.",
-      "source_availability": "Matching source included in https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz",
+      "source_availability": "Matching source included in https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary"
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary"
     },
     {
       "component_name": "initramfs",
       "package_name": "initramfs",
-      "exact_version": "0.1.2",
+      "exact_version": "0.2.0",
       "architecture": "x86_64",
       "binary_path": "/artifacts/initramfs.cpio.gz",
       "binary_sha256": "e8b13eeb4c305cf51055ff1d17bedbb8c9ba85ee5fdd180be98127d55c89c6d6",
@@ -9237,9 +9261,9 @@
       "license_spdx": "GPL-2.0-only",
       "license_exception_notices": "iPXE COPYING, COPYING.GPLv2 and COPYING.UBDL, plus source-file notices",
       "copyright_holder": "iPXE project and individual contributors; retain file-specific license and copyright notices.",
-      "source_availability": "Matching source included in https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz",
+      "source_availability": "Matching source included in https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary"
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary"
     },
     {
       "component_name": "iPXE",
@@ -9252,9 +9276,9 @@
       "license_spdx": "GPL-2.0-only",
       "license_exception_notices": "iPXE COPYING, COPYING.GPLv2 and COPYING.UBDL, plus source-file notices",
       "copyright_holder": "iPXE project and individual contributors; retain file-specific license and copyright notices.",
-      "source_availability": "Matching source included in https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz",
+      "source_availability": "Matching source included in https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz",
       "redistribution_requirements": "Keep the upstream copyright/license notices and provide complete corresponding source, patches, configuration and build/install scripts; do not add restrictions inconsistent with the selected license.",
-      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.2 binary"
+      "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.2.0 binary"
     }
   ],
   "symlink_aliases": [
@@ -11234,7 +11258,7 @@
     "binary_release_preservation": "PASS: original published archive SHA-256 is preserved; inventory does not modify the binary asset."
   },
   "references": {
-    "sources": "https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz",
+    "sources": "https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz",
     "alpine_aports": "https://github.com/alpinelinux/aports",
     "linux_kernel_license_rules": "https://www.kernel.org/doc/html/latest/process/license-rules.html",
     "gpl_v2": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html",

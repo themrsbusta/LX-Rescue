@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-VERSION="${LX_RESCUE_VERSION:-0.1.2}"
+VERSION="${LX_RESCUE_VERSION:-0.2.0}"
 BUILD="${LX_RESCUE_BUILD_DIR:-$ROOT/build.tempd}"
 ARTIFACTS="${LX_RESCUE_ARTIFACT_DIR:-$ROOT/artifacts}"
 VENDOR="$ROOT/vendor/alpine"
@@ -56,7 +56,7 @@ elif [[ -s "$BUILD/alpine-modloop/modules/$KERNEL_RELEASE/modules.dep" ]]; then
 	FIRMWARE_SOURCE="$BUILD/alpine-modloop/modules/firmware"
 else
 	MODLOOP_DIR=$(mktemp -d "$BUILD/alpine-modloop.XXXXXX")
-	nice -n 10 ionice -c 3 unsquashfs -no-progress -d "$MODLOOP_DIR" "$RELEASE_DIR/modloop-lts"
+	nice -n 10 ionice -c 3 unsquashfs -no-progress -processors "${LX_RESCUE_UNSQUASHFS_PROCESSORS:-2}" -d "$MODLOOP_DIR" "$RELEASE_DIR/modloop-lts"
 	MODULE_SOURCE="$MODLOOP_DIR/modules/$KERNEL_RELEASE"
 	FIRMWARE_SOURCE="$MODLOOP_DIR/modules/firmware"
 fi
@@ -69,6 +69,10 @@ find "$PACKAGES" -maxdepth 1 -type f -name '*.apk' ! -name 'busybox-static-*' -e
 : >"$ROOTFS/tmp/lx-apk/repositories"
 : >"$ROOTFS/etc/apk/repositories"
 chroot "$ROOTFS" /bin/sh -c '/sbin/apk --no-network --repositories-file /tmp/lx-apk/repositories --no-cache add /tmp/lx-apk/*.apk'
+cat >"$ROOTFS/etc/apk/repositories" <<'EOF'
+https://dl-cdn.alpinelinux.org/alpine/v3.24/main
+https://dl-cdn.alpinelinux.org/alpine/v3.24/community
+EOF
 
 python3 - "$ROOTFS/etc/shadow" <<'PY'
 import os
@@ -139,6 +143,7 @@ for line in (module_root / "modules.dep").read_text().splitlines():
 PY
 python3 "$ROOT/scripts/generate-license-inventory.py" --rootfs "$ROOTFS"
 python3 "$ROOT/scripts/generate-firmware-inventory.py" --rootfs "$ROOTFS"
+python3 "$ROOT/scripts/generate-third-party-components.py" --rootfs "$ROOTFS" --version "$VERSION"
 
 python3 - "$ROOTFS" <<'PY'
 from pathlib import Path
@@ -146,18 +151,34 @@ import shutil
 import sys
 
 root = Path(sys.argv[1]).resolve()
-for relative in ("tmp/lx-apk", "etc/apk", "var/cache/apk", "lib/apk"):
+for relative in ("tmp/lx-apk", "var/cache/apk"):
     path = root / relative
     if path.is_dir() and not path.is_symlink():
         shutil.rmtree(path)
     elif path.exists() or path.is_symlink():
         path.unlink()
-for path in root.glob("lib/libapk.so*"):
-    path.unlink()
-for relative in ("sbin/apk", "usr/bin/apk", "usr/sbin/apk"):
-    path = root / relative
-    if path.exists() or path.is_symlink():
-        path.unlink()
+(root / "var/cache/apk").mkdir(parents=True, exist_ok=True)
+installed = root / "lib/apk/db/installed"
+if not installed.is_file():
+    raise SystemExit("APK installed-package database is missing")
+packages = {
+    line[2:]
+    for line in installed.read_text(encoding="utf-8").splitlines()
+    if line.startswith("P:")
+}
+for required in ("apk-tools", "alpine-keys"):
+    if required not in packages:
+        raise SystemExit(f"Required APK package is missing: {required}")
+if not (root / "sbin/apk").is_file():
+    raise SystemExit("APK executable is missing")
+if not list((root / "etc/apk/keys").glob("*.rsa.pub")):
+    raise SystemExit("Official Alpine APK signing keys are missing")
+expected_repositories = (
+    "https://dl-cdn.alpinelinux.org/alpine/v3.24/main\n"
+    "https://dl-cdn.alpinelinux.org/alpine/v3.24/community\n"
+)
+if (root / "etc/apk/repositories").read_text(encoding="ascii") != expected_repositories:
+    raise SystemExit("Alpine repository configuration is missing or unexpected")
 resolv = root / "etc/resolv.conf"
 if resolv.is_symlink():
     resolv.unlink()

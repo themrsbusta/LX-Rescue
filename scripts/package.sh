@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-VERSION=${LX_RESCUE_VERSION:-0.1.2}
+VERSION=${LX_RESCUE_VERSION:-0.2.0}
 DIST="$ROOT/dist"
 ARCHIVE="$DIST/LX-Rescue-$VERSION-x86_64.tar.gz"
 CHECKSUMS="$DIST/LX-Rescue-$VERSION.SHA256SUMS"
@@ -26,6 +26,7 @@ temporary="$ARCHIVE.tmp"
 rm -f "$temporary"
 tar --sort=name --owner=0 --group=0 --numeric-owner \
 	--exclude='./.git' --exclude='./private' --exclude='./certs' \
+	--exclude='./licenses/corresponding/SOURCE_INPUTS.json' \
 	--exclude='./build.tempd' --exclude='./dist' --exclude='./reports' \
 	--exclude='*.tempd' --exclude='*/__pycache__' --exclude='*.pyc' \
 	--exclude='./vendor/alpine/*.tar.gz' \
@@ -34,7 +35,7 @@ tar --sort=name --owner=0 --group=0 --numeric-owner \
 	-C "$ROOT" -cf - . | gzip -n -9 >"$temporary"
 mv -f "$temporary" "$ARCHIVE"
 
-if tar -tzf "$ARCHIVE" | grep -Eq '(^|/)private(/|$)|(^|/)build\.tempd(/|$)|\.tempd|__pycache__|\.pyc$|vendor/alpine/.*\.apk$|vendor/alpine/.*\.tar\.gz$'; then
+if tar -tzf "$ARCHIVE" | grep -Eq '(^|/)(private|certs|build\.tempd)(/|$)|\.tempd|__pycache__|\.pyc$|vendor/alpine/.*\.apk$|vendor/alpine/.*\.tar\.gz$'; then
 	echo "Temporary build data or downloaded Alpine cache entered the package." >&2
 	exit 1
 fi

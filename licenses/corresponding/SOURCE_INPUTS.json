@@ -2,12 +2,12 @@
   "schema_version": 1,
   "description": "External source archives used by the exact pinned Alpine aports recipes. SHA-512 values are read from each included APKBUILD and verified before packaging.",
   "release": {
-    "tag": "v0.1.2",
-    "version": "0.1.2",
-    "binary_asset": "LX-Rescue-0.1.2-x86_64.tar.gz",
-    "binary_sha256": "729e97dbc47b49b1d0f1df1dde93d9bc72b6274193cdd9a3a6784ba39e7c7cd6",
-    "source_asset": "LX-Rescue-0.1.2-GPL-sources.tar.gz",
-    "source_checksums": "LX-Rescue-0.1.2-GPL-sources.SHA256SUMS"
+    "tag": "v0.2.0",
+    "version": "0.2.0",
+    "binary_asset": "LX-Rescue-0.2.0-x86_64.tar.gz",
+    "binary_sha256": "1c29031572e0b9a0d0ca33b7a2864f4cea46f21ffef15a89f4fed445f02e4644",
+    "source_asset": "LX-Rescue-0.2.0-GPL-sources.tar.gz",
+    "source_checksums": "LX-Rescue-0.2.0-GPL-sources.SHA256SUMS"
   },
   "recipes_root": "licenses/corresponding/alpine-aports/main",
   "required_packages": [

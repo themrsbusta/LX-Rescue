@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-VERSION=${LX_RESCUE_VERSION:-0.1.2}
+VERSION=${LX_RESCUE_VERSION:-0.2.0}
 TFTP_ROOT=/srv/lx-rescue/tftp
 WEB_ROOT=/srv/lx-rescue/www/lx-rescue/$VERSION
 CONFIG_DIR=/etc/lx-rescue

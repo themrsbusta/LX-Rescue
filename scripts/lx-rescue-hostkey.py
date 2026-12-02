@@ -26,6 +26,10 @@ HOST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.-]{0,62}$")
 FINGERPRINT_RE = re.compile(r"^SHA256:[A-Za-z0-9+/]{43}$")
 PUBLIC_KEY_RE = re.compile(r"^ssh-ed25519 [A-Za-z0-9+/]+={0,2}$")
 MAX_BODY = 8192
+PRIVATE_IPV4_NETWORKS = tuple(
+    ipaddress.ip_network(value)
+    for value in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+)
 
 
 def utc_now() -> str:
@@ -37,6 +41,14 @@ def valid_mac(value: object) -> bool:
         return False
     octets = bytes.fromhex(value.replace(":", ""))
     return not (octets[0] & 1) and any(octets)
+
+
+def is_private_client_address(value: str) -> bool:
+    try:
+        address = ipaddress.IPv4Address(value)
+    except ipaddress.AddressValueError:
+        return False
+    return any(address in network for network in PRIVATE_IPV4_NETWORKS)
 
 
 def ssh_fingerprint(public_key: str) -> str | None:
@@ -110,7 +122,7 @@ class DiscoveryServer(ThreadingHTTPServer):
         self.discovery_file = discovery_file
         self._discovery_lock = threading.Lock()
 
-    def peer_matches_client(self, peer_ip: str, reported_ip: str, mac: str) -> bool:
+    def direct_link_matches_client(self, peer_ip: str, reported_ip: str, mac: str) -> bool:
         try:
             peer = str(ipaddress.IPv4Address(peer_ip))
             reported = str(ipaddress.IPv4Address(reported_ip))
@@ -118,7 +130,17 @@ class DiscoveryServer(ThreadingHTTPServer):
             return False
         return peer == reported and arp_mac(peer, self.interface) == mac
 
-    def record_discovery(self, *, mac: str, address: str, hostname: str, fingerprint: str, public_key: str) -> None:
+    def record_discovery(
+        self,
+        *,
+        mac: str,
+        address: str,
+        hostname: str,
+        fingerprint: str,
+        public_key: str,
+        callback_source_ip: str,
+        link_layer_verified: bool,
+    ) -> None:
         now = utc_now()
         with self._discovery_lock:
             lock_path = self.discovery_file.parent / f".{self.discovery_file.name}.lock"
@@ -141,9 +163,12 @@ class DiscoveryServer(ThreadingHTTPServer):
                 document["clients"][mac] = {
                     "mac": mac,
                     "ip": address,
+                    "callback_source_ip": callback_source_ip,
                     "hostname": hostname,
                     "ssh_fingerprint": fingerprint,
                     "ssh_public_key": public_key,
+                    "ssh_host_key_verified": False,
+                    "link_layer_verified": link_layer_verified,
                     "purpose": "discovery_only",
                     "first_seen": previous.get("first_seen", now),
                     "last_seen": now,
@@ -229,9 +254,11 @@ class Handler(BaseHTTPRequestHandler):
         ):
             self.send_error(400, "SSH fingerprint does not match the reported public key")
             return
-        if not self.server.peer_matches_client(self.client_address[0], address, mac):
-            self.send_error(403, "Callback source IP/MAC could not be verified")
+        peer_ip = self.client_address[0]
+        if not is_private_client_address(peer_ip) or not is_private_client_address(address):
+            self.send_error(403, "Discovery callbacks are limited to private IPv4 networks")
             return
+        link_layer_verified = self.server.direct_link_matches_client(peer_ip, address, mac)
 
         try:
             self.server.record_discovery(
@@ -240,6 +267,8 @@ class Handler(BaseHTTPRequestHandler):
                 hostname=hostname,
                 fingerprint=fingerprint,
                 public_key=public_key,
+                callback_source_ip=peer_ip,
+                link_layer_verified=link_layer_verified,
             )
         except (OSError, ValueError) as error:
             self.send_error(503, str(error))

@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FORBIDDEN_PATH_PARTS = {"private", "build.tempd", "__pycache__"}
+LOCAL_ONLY_ROOTS = {"dist", "private", "build.tempd", "certs"}
 FORBIDDEN_TEXT = (
     b"/home/" + b"busta",
     b"192.168." + b"0.17",
@@ -188,9 +189,9 @@ def main() -> int:
     issues: list[str] = []
     for path in ROOT.rglob("*"):
         relative = path.relative_to(ROOT)
-        # dist/ contains release outputs produced by package.sh; its archive
-        # receives separate content checks in that script.
-        if relative.parts and relative.parts[0] == "dist":
+        # These root-only directories contain release outputs or deployment
+        # state. package.sh excludes them and validates the finished archive.
+        if relative.parts and relative.parts[0] in LOCAL_ONLY_ROOTS:
             continue
         if any(part in FORBIDDEN_PATH_PARTS for part in relative.parts):
             issues.append(f"forbidden path: {relative}")

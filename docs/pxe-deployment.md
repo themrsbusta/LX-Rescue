@@ -1,4 +1,4 @@
-# PXE deployment (v0.1.2)
+# PXE deployment (v0.2.0)
 
 The deployer starts three LX-Rescue services on one explicitly selected client-LAN interface:
 
@@ -7,6 +7,8 @@ The deployer starts three LX-Rescue services on one explicitly selected client-L
 - `lx-rescue-hostkey.service`: HTTPS discovery-only endpoint.
 
 The LAN's current DHCP server remains authoritative and assigns all client leases. LX-Rescue does not edit its configuration, issue leases, or require client MAC preregistration or DHCP reservations. The deployment binds proxy PXE traffic to the selected interface and does not restart unrelated services.
+
+The HTTPS discovery callback accepts private IPv4 clients routed through a LAN gateway, including clients whose reported DHCP address and callback source address differ because of routing or NAT. The report stores both addresses and whether the server could confirm the client MAC on the local link. Callback fields are self-reported; the SSH host key remains marked unverified, and discovery never grants or gates SSH access.
 
 ## Configure and activate
 
@@ -51,10 +53,14 @@ The deployer does not edit the DHCP server's config or restart the server's unre
 
 ## Network driver coverage
 
-The v0.1.2 initramfs carries every Ethernet driver module in the matching signed Alpine kernel module tree, along with the USB and PC Card bus modules needed to enumerate network adapters, virtual-network transports, module dependencies, and referenced firmware. It checks the module ABI against the prebuilt kernel before packaging, then gzip-compresses modules using the matching kernel's configured decompressor to reduce RAM use. Storage and filesystem modules are not included. Startup first resolves device aliases. If that yields no network interface, it tries every included network driver from the pinned kernel tree and checks aliases again. If the complete pass still yields no interface, the console lists PCI Ethernet-class IDs and USB devices to make a remaining kernel or firmware gap diagnosable. No host-specific module allowlist is generated.
+The v0.2.0 initramfs carries every Ethernet driver module in the matching signed Alpine kernel module tree, along with the USB and PC Card bus modules needed to enumerate network adapters, virtual-network transports, module dependencies, and referenced firmware. It checks the module ABI against the prebuilt kernel before packaging, then gzip-compresses modules using the matching kernel's configured decompressor to reduce RAM use. Storage and filesystem modules are not included. Startup first resolves device aliases. If that yields no network interface, it tries every included network driver from the pinned kernel tree and checks aliases again. If the complete pass still yields no interface, the console lists PCI Ethernet-class IDs and USB devices to make a remaining kernel or firmware gap diagnosable. No host-specific module allowlist is generated.
 
 ## Physical acceptance
 
-The owner's no-interface photo was later matched to HTTP logs showing that the physical client downloaded the v0.1.0 boot script, kernel, and initramfs from a stale DHCP boot URL. Deployment now updates the old versioned boot-script paths to chain to the active image; it leaves the DHCP service unchanged. Physical acceptance remains pending until the target boots v0.1.2, receives DHCP, and accepts root SSH login with the configured password (`123` by default). If no interface appears, capture the console lines beginning `LX-Rescue PCI network device` and `LX-Rescue USB device`; those include the hardware IDs and driver binding needed to identify a remaining kernel or firmware gap.
+The owner's no-interface photo was later matched to HTTP logs showing that the physical client downloaded the v0.1.0 boot script, kernel, and initramfs from a stale DHCP boot URL. Deployment now updates the old versioned boot-script paths to chain to the active image; it leaves the DHCP service unchanged. Physical acceptance remains pending until the target boots v0.2.0, receives DHCP, and accepts root SSH login with the configured password (`123` by default). If no interface appears, capture the console lines beginning `LX-Rescue PCI network device` and `LX-Rescue USB device`; those include the hardware IDs and driver binding needed to identify a remaining kernel or firmware gap.
 
 The public release image has a locked root account. The server deployment script personalizes the initramfs with its password hash and private CA material; neither the hash nor private CA material is included in Git or release assets. The source does contain the public default password `123`.
+
+## On-demand Alpine packages
+
+The v0.2.0 initramfs includes prebuilt apk-tools, the installed-package database, official Alpine signing keys, and repositories for v3.24 `main` and `community`. Once DHCP and DNS are ready, `apk update` refreshes repository indexes and `apk add lscpu` installs the requested tool into RAM. Internet access is needed for the repository operations; PXE boot and SSH do not depend on it. Index caches and added packages are volatile and are removed on reboot.

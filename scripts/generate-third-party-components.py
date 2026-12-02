@@ -110,6 +110,8 @@ def package_for_path(relative: str, path: Path, root: Path, package_hashes: dict
         return "linux-lts"
     if relative.startswith("lib/firmware/"):
         return "linux-firmware"
+    if relative in {"sbin/apk", "usr/bin/apk", "usr/sbin/apk"} or relative.startswith("usr/lib/libapk.so"):
+        return "apk-tools"
     if relative in {"init", "usr/sbin/lx-rescue-discovery-agent", "usr/sbin/lx-rescue-load-network-drivers", "etc/init.d/rcS", "etc/udhcpc/lx-rescue.script"}:
         return "lx-rescue-project"
     if relative == "usr/lib/libapk.so.3.0.0":
@@ -188,7 +190,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rootfs", type=Path, required=True, help="Extracted initramfs root used in the public release")
     parser.add_argument("--output", type=Path, default=ROOT / "THIRD_PARTY_COMPONENTS.yaml")
-    parser.add_argument("--version", default=os.environ.get("LX_RESCUE_VERSION", "0.1.2"))
+    parser.add_argument("--version", default=os.environ.get("LX_RESCUE_VERSION", "0.2.0"))
     args = parser.parse_args()
     version = args.version
     source_url = f"https://github.com/themrsbusta/LX-Rescue/releases/download/v{version}/LX-Rescue-{version}-GPL-sources.tar.gz"

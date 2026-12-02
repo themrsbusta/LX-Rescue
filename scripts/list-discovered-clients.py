@@ -34,13 +34,14 @@ def main() -> int:
     if not clients:
         print("No LX-Rescue client callbacks have been received.")
         return 0
-    print(f"{'MAC':17} {'IP':15} {'HOSTNAME':22} {'SSH FINGERPRINT':52} PURPOSE")
+    print(f"{'MAC':17} {'CLIENT IP':15} {'FROM':15} {'HOSTNAME':22} {'SSH FINGERPRINT':52} KEY TRUST")
     for mac, record in sorted(clients.items()):
         if not isinstance(record, dict):
             continue
+        key_trust = "UNVERIFIED" if record.get("ssh_host_key_verified") is False else "UNKNOWN"
         print(
-            f"{mac:17} {record.get('ip', '?'):15} {record.get('hostname', '?')[:22]:22} "
-            f"{record.get('ssh_fingerprint', '?'):52} {record.get('purpose', 'discovery_only')}"
+            f"{mac:17} {record.get('ip', '?'):15} {record.get('callback_source_ip', '?'):15} "
+            f"{record.get('hostname', '?')[:22]:22} {record.get('ssh_fingerprint', '?'):52} {key_trust}"
         )
     return 0
 

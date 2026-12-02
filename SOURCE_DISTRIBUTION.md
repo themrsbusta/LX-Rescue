@@ -1,10 +1,14 @@
 # Corresponding source distribution
 
-The original `v0.1.0` and `v0.1.1` binary and corresponding-source assets remain
-unchanged. Version `v0.1.2` has its own `LX-Rescue-0.1.2-x86_64.tar.gz` binary
-and `LX-Rescue-0.1.2-GPL-sources.tar.gz` corresponding-source asset. Its binary
+Version `v0.2.0` has its own `LX-Rescue-0.2.0-x86_64.tar.gz` binary and
+`LX-Rescue-0.2.0-GPL-sources.tar.gz` corresponding-source asset. Its binary
 digest is pinned by `licenses/corresponding/SOURCE_INPUTS.json` and verified
-against the versioned SHA-256 release asset before source packaging.
+against the versioned SHA-256 release asset before source packaging. The v0.2.0
+source and build materials include the retained Alpine apk-tools and package
+database, official keys, repository setup, and RAM-only package behavior.
+
+The original `v0.1.0`, `v0.1.1`, and `v0.1.2` binary and corresponding-source
+assets remain unchanged and available under their original release tags.
 
 The source asset contains upstream source archives, every pinned Alpine
 `APKBUILD` and recipe-side file for the copyleft packages, Alpine patches,
@@ -12,6 +16,15 @@ kernel and BusyBox configurations, project build/install scripts, license
 texts, notices, and the matching iPXE source snapshot. Source files are not
 claimed to reproduce the original binaries byte-for-byte. No component was
 recompiled for the compliance update.
+
+## APK package manager
+
+The v0.2.0 initramfs retains Alpine `apk-tools 3.0.9-r0`, the installed-package
+database, the official `alpine-keys 2.6-r0` key set, and v3.24 `main` and
+`community` repository URLs. The corresponding-source asset contains the
+matching GPL apk-tools source archive, recipe, and patches. APK repository
+indexes begin empty, and indexes and packages installed by an operator remain
+volatile in RAM and are cleared by a PXE reboot.
 
 ## Kernel source
 
@@ -25,7 +38,7 @@ x86_64 netboot archive; the released kernel hash matches that archive's
 `boot/vmlinuz-lts` hash. Linux source is not an upstream
 `linux-6.18.60.tar.xz` archive.
 
-The original v0.1.0 archive contains 92 modules. Version 0.1.2 carries all 305
+The original v0.1.0 archive contains 92 modules. Version 0.2.0 retains all 305
 selected modules from this same kernel source and package revision, compressed
 with gzip because the signed kernel configuration supports module
 decompression. Each included module's path and hash and its `MODULE_LICENSE`
@@ -57,10 +70,11 @@ records each pinned Alpine commit, source file, upstream URL, and source hash.
 The `APORTS-SOURCE.json` files record the upstream Git blob and SHA-256 values
 used to verify recipe files.
 
-The public guest keeps `libapk.so` but removes the `apk` command. The
-`busybox-static` APK in the repository's Alpine package cache is only a test
-fixture; it is not in the guest image or release archive. The source-reference
-inventory labels it explicitly as not distributed.
+The v0.2.0 public guest includes `/sbin/apk` and its `libapk` runtime so an
+operator can install tools on demand. The `busybox-static` APK in the
+repository's Alpine package cache is only a test fixture; it is not in the
+guest image or release archive. The source-reference inventory labels it
+explicitly as not distributed.
 
 ## Other licenses and linked libraries
 
@@ -81,7 +95,7 @@ User Product transaction. This release is a software-only download; no
 consumer hardware transaction by Panthera Research was identified. Reassess
 if the image is later conveyed preinstalled with consumer hardware.
 
-The original v0.1.0 archive contains 45 firmware blobs. Version 0.1.2 contains
+The original v0.1.0 archive contains 45 firmware blobs. Version 0.2.0 contains
 101 selected blobs; their path, SHA-256, exact upstream `WHENCE` notices, and
 applicable license texts are included under `licenses/firmware/`. The blobs
 remain in the matching binary/initramfs asset. No copyright holder is replaced
@@ -104,10 +118,10 @@ GitHub release as the binary archive. From the directory containing both
 files, run:
 
 ```sh
-sha256sum -c LX-Rescue-0.1.2-GPL-sources.SHA256SUMS
-mkdir LX-Rescue-0.1.2-GPL-sources
-tar -xzf LX-Rescue-0.1.2-GPL-sources.tar.gz -C LX-Rescue-0.1.2-GPL-sources
-cd LX-Rescue-0.1.2-GPL-sources/LX-Rescue-0.1.2-GPL-sources
+sha256sum -c LX-Rescue-0.2.0-GPL-sources.SHA256SUMS
+mkdir LX-Rescue-0.2.0-GPL-sources
+tar -xzf LX-Rescue-0.2.0-GPL-sources.tar.gz -C LX-Rescue-0.2.0-GPL-sources
+cd LX-Rescue-0.2.0-GPL-sources/LX-Rescue-0.2.0-GPL-sources
 sha256sum -c SHA256SUMS
 ```
 

@@ -289,6 +289,8 @@ def main() -> int:
                 raise RuntimeError(f"Discovery callback was not recorded without authorization semantics: {log}")
             if discovery.get("ip") != ip_address or discovery.get("mac") != MAC:
                 raise RuntimeError(f"Discovery callback reported an unexpected client: {discovery!r}")
+            if discovery.get("ssh_host_key_verified") is not False or discovery.get("link_layer_verified") is not True:
+                raise RuntimeError(f"Discovery data verification status is incorrect: {discovery!r}")
             if discovery.get("ssh_fingerprint") not in serial_text:
                 # The console may have emitted the fingerprint after the DHCP line.
                 try:

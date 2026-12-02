@@ -1,0 +1,4 @@
+4b7fd8c62d98e10fec5cad572a2e5e4446ab8c83db06015521824556514581fc  artifacts/bzImage
+79c73eccec95fd21d6c2338e7dd98ebef7da5bf758d2b21c93fce822208ccf8a  artifacts/initramfs.cpio.gz
+f61c2ce34e05d7d857633df2e512d547df75b6aa18b2da152a7c9af222cfe28f  vendor/ipxe/2.0.0/bin/snponly.efi
+4186562d21ff54e970d905751c9f36d628e73a51a94afe4a6a42f925b0df448c  vendor/ipxe/2.0.0/bin/undionly.kpxe
