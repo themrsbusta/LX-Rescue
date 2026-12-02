@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FORBIDDEN_PATH_PARTS = {"private", "build.tempd", "__pycache__"}
-LOCAL_ONLY_ROOTS = {"dist", "private", "build.tempd", "certs"}
+LOCAL_ONLY_ROOTS = {"dist", "private", "build.tempd", "certs", ".git"}
 FORBIDDEN_TEXT = (
     b"/home/" + b"busta",
     b"192.168." + b"0.17",

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-VERSION="${LX_RESCUE_VERSION:-0.2.0}"
+VERSION="${LX_RESCUE_VERSION:-0.2.1}"
 BUILD="${LX_RESCUE_BUILD_DIR:-$ROOT/build.tempd}"
 ARTIFACTS="${LX_RESCUE_ARTIFACT_DIR:-$ROOT/artifacts}"
 VENDOR="$ROOT/vendor/alpine"
@@ -120,6 +120,11 @@ python3 "$ROOT/scripts/select-alpine-modules.py" \
 	--network-driver-manifest-file "$ROOT/licenses/alpine-network-driver-inventory.tsv"
 python3 "$ROOT/scripts/compress-kernel-modules.py" "$ROOTFS/lib/modules/$KERNEL_RELEASE"
 chroot "$ROOTFS" /sbin/depmod -a "$KERNEL_RELEASE"
+[[ "$(grep -E '^CONFIG_FUSE_FS=' "$ROOT/configs/alpine-kernel.config")" == 'CONFIG_FUSE_FS=m' ]] || {
+	echo "The prebuilt Alpine kernel configuration must provide FUSE as a module." >&2
+	exit 1
+}
+chroot "$ROOTFS" /sbin/modprobe -S "$KERNEL_RELEASE" --show-depends fuse | grep -Eq '/kernel/fs/fuse/fuse\.ko(\.(gz|xz|zst))?[[:space:]]*$'
 for module in e1000 e1000e pcnet32 r8169 tg3 r8152 vmxnet3 virtio_net; do
 	chroot "$ROOTFS" /sbin/modprobe -S "$KERNEL_RELEASE" --show-depends "$module" >/dev/null
 done
@@ -143,7 +148,6 @@ for line in (module_root / "modules.dep").read_text().splitlines():
 PY
 python3 "$ROOT/scripts/generate-license-inventory.py" --rootfs "$ROOTFS"
 python3 "$ROOT/scripts/generate-firmware-inventory.py" --rootfs "$ROOTFS"
-python3 "$ROOT/scripts/generate-third-party-components.py" --rootfs "$ROOTFS" --version "$VERSION"
 
 python3 - "$ROOTFS" <<'PY'
 from pathlib import Path
@@ -192,6 +196,7 @@ mkdir -p "$ROOTFS/proc" "$ROOTFS/sys" "$ROOTFS/dev" "$ROOTFS/tmp" "$ROOTFS/run"
 RAW_INITRAMFS=$(mktemp "$BUILD/initramfs.XXXXXX.cpio.gz")
 (cd "$ROOTFS" && find . -print0 | LC_ALL=C sort -z | cpio --null --quiet --reproducible --owner=0:0 -o -H newc | gzip -n -1) >"$RAW_INITRAMFS"
 python3 "$ROOT/scripts/initramfs-image.py" lock --input "$RAW_INITRAMFS" --output "$ARTIFACTS/initramfs.cpio.gz"
+python3 "$ROOT/scripts/generate-third-party-components.py" --rootfs "$ROOTFS" --version "$VERSION"
 printf '%s\n' "$ROOTFS" >"$BUILD/alpine-rootfs-active"
 
 {
@@ -202,7 +207,7 @@ printf '%s\n' "$ROOTFS" >"$BUILD/alpine-rootfs-active"
 } >"$ROOT/reports/alpine-assembly.txt"
 
 if [[ -n "${SUDO_UID:-}" && -n "${SUDO_GID:-}" ]]; then
-	chown "$SUDO_UID:$SUDO_GID" "$ARTIFACTS/bzImage" "$ARTIFACTS/initramfs.cpio.gz" "$ROOT/configs/alpine-kernel.config" "$ROOT/reports/alpine-assembly.txt" "$ROOT/licenses/alpine-network-driver-inventory.tsv" "$ROOT/licenses/alpine-packages.tsv" "$ROOT/licenses/alpine-source-refs.tsv" "$ROOT/licenses/firmware-sha256.tsv" "$ROOT/licenses/firmware-licenses.tsv" "$BUILD/alpine-rootfs-active"
+	chown "$SUDO_UID:$SUDO_GID" "$ARTIFACTS/bzImage" "$ARTIFACTS/initramfs.cpio.gz" "$ROOT/configs/alpine-kernel.config" "$ROOT/reports/alpine-assembly.txt" "$ROOT/licenses/alpine-network-driver-inventory.tsv" "$ROOT/licenses/alpine-packages.tsv" "$ROOT/licenses/alpine-source-refs.tsv" "$ROOT/licenses/firmware-sha256.tsv" "$ROOT/licenses/firmware-licenses.tsv" "$ROOT/THIRD_PARTY_COMPONENTS.yaml" "$BUILD/alpine-rootfs-active"
 fi
 du -h "$ARTIFACTS/bzImage" "$ARTIFACTS/initramfs.cpio.gz"
 echo "Alpine kernel and locked initramfs assembled from signature-verified prebuilt components."

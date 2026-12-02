@@ -56,6 +56,26 @@ while IFS= read -r module; do
     /sbin/modprobe "$module" >/dev/null 2>&1 || echo "Module unavailable: $module" >/dev/console
 done </etc/lx-rescue/modules
 
+# FUSE is supplied by the matching Alpine kernel module tree. Rescan devtmpfs
+# after loading it, then create the standard node as a fallback. LX-Rescue has
+# only a root account, so the device stays restricted to root.
+if /sbin/modprobe fuse >/dev/null 2>&1; then
+    /sbin/mdev -s
+    if [ ! -c /dev/fuse ]; then
+        /bin/rm -f /dev/fuse
+        /bin/mknod /dev/fuse c 10 229 2>/dev/null || true
+    fi
+    if [ -c /dev/fuse ]; then
+        /bin/chown root:root /dev/fuse
+        /bin/chmod 0600 /dev/fuse
+        echo "LX-Rescue FUSE ready: /dev/fuse (root-only)" >/dev/console
+    else
+        echo "LX-Rescue: FUSE loaded but /dev/fuse is unavailable" >/dev/console
+    fi
+else
+    echo "LX-Rescue: FUSE module could not be loaded; SSH remains available" >/dev/console
+fi
+
 /usr/sbin/lx-rescue-load-network-drivers
 
 # Configure every detected Ethernet interface. DHCP clients have per-interface

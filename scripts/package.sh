@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-VERSION=${LX_RESCUE_VERSION:-0.2.0}
+VERSION=${LX_RESCUE_VERSION:-0.2.1}
 DIST="$ROOT/dist"
 ARCHIVE="$DIST/LX-Rescue-$VERSION-x86_64.tar.gz"
 CHECKSUMS="$DIST/LX-Rescue-$VERSION.SHA256SUMS"

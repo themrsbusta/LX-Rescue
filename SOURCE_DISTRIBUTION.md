@@ -1,13 +1,20 @@
 # Corresponding source distribution
 
-Version `v0.2.0` has its own `LX-Rescue-0.2.0-x86_64.tar.gz` binary and
-`LX-Rescue-0.2.0-GPL-sources.tar.gz` corresponding-source asset. Its binary
-digest is pinned by `licenses/corresponding/SOURCE_INPUTS.json` and verified
-against the versioned SHA-256 release asset before source packaging. The v0.2.0
-source and build materials include the retained Alpine apk-tools and package
-database, official keys, repository setup, and RAM-only package behavior.
+Version `v0.2.1` adds the FUSE kernel module for the matching prebuilt Alpine
+kernel and documents on-demand `fuse3`/`sshfs` installation for read-only SFTP
+mounts. The packages are not bundled; installations remain in RAM. The
+versioned binary and corresponding-source assets have separate checksums
+pinned in `licenses/corresponding/SOURCE_INPUTS.json`.
 
-The original `v0.1.0`, `v0.1.1`, and `v0.1.2` binary and corresponding-source
+The current validation summary links to the 0.2.1 report. The previous
+0.2.0 validation report is preserved as VALIDATION-0.2.0.md.
+
+Version `v0.2.0` remains available with its original binary and
+`LX-Rescue-0.2.0-GPL-sources.tar.gz` corresponding-source asset. Its release
+tag and assets are unchanged. The PXE default moves to v0.2.1 only after the
+operator explicitly authorizes the deployment.
+
+The original `v0.1.0`, `v0.1.1`, `v0.1.2`, and `v0.2.0` binary and corresponding-source
 assets remain unchanged and available under their original release tags.
 
 The source asset contains upstream source archives, every pinned Alpine
@@ -25,6 +32,9 @@ database, the official `alpine-keys 2.6-r0` key set, and v3.24 `main` and
 matching GPL apk-tools source archive, recipe, and patches. APK repository
 indexes begin empty, and indexes and packages installed by an operator remain
 volatile in RAM and are cleared by a PXE reboot.
+Version 0.2.1 also ships the matching Linux FUSE module; operators can install
+Alpine fuse3 and sshfs on demand. Read-only SSHFS usage and physical validation
+are documented in docs/sshfs-readonly.md and VALIDATION-0.2.1.md.
 
 ## Kernel source
 
@@ -48,6 +58,9 @@ Ethernet driver path, bus alias coverage, ABI vermagic, and automatic-load
 method. The initramfs also generates a complete network-module list and tries
 every listed driver if hardware alias matching produces no interface. A module tag is a kernel-loader compatibility label; consult the
 per-file SPDX identifiers in the Linux source for the precise source license.
+Version 0.2.1 adds kernel/fs/fuse/fuse.ko from this same signed module tree;
+the existing ABI selector and modprobe --show-depends check verify the kernel
+release and selected module path.
 
 ## Userspace source
 
@@ -118,10 +131,10 @@ GitHub release as the binary archive. From the directory containing both
 files, run:
 
 ```sh
-sha256sum -c LX-Rescue-0.2.0-GPL-sources.SHA256SUMS
-mkdir LX-Rescue-0.2.0-GPL-sources
-tar -xzf LX-Rescue-0.2.0-GPL-sources.tar.gz -C LX-Rescue-0.2.0-GPL-sources
-cd LX-Rescue-0.2.0-GPL-sources/LX-Rescue-0.2.0-GPL-sources
+sha256sum -c LX-Rescue-0.2.1-GPL-sources.SHA256SUMS
+mkdir LX-Rescue-0.2.1-GPL-sources
+tar -xzf LX-Rescue-0.2.1-GPL-sources.tar.gz -C LX-Rescue-0.2.1-GPL-sources
+cd LX-Rescue-0.2.1-GPL-sources/LX-Rescue-0.2.1-GPL-sources
 sha256sum -c SHA256SUMS
 ```
 

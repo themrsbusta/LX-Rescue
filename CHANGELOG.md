@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — Read-only SSHFS support
+
+- Added the FUSE module from the exact Alpine 6.18.60-0-lts module tree and validate its kernel ABI during image assembly.
+- Load FUSE automatically at boot and provide /dev/fuse as root-only character device 10:229.
+- Document on-demand apk add fuse3 sshfs provisioning for temporary, read-only SFTP mounts; no FUSE userspace packages are added to the base image.
+- Keep all changes in RAM; reboot clears provisioned packages and mounts. Preserve the 0.2.0 release assets and tag.
+- Activate 0.2.1 as the PXE default after explicit operator authorization; confirm automatic FUSE loading and read-only SSHFS on the physical i5 client.
+
 ## 0.2.0 — On-demand Alpine packages
 
 - Retained prebuilt Alpine apk-tools, the installed package database, official signing keys, and v3.24 main/community repositories in the RAM initramfs.

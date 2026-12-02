@@ -2,5 +2,7 @@
 # Network drivers are discovered from all Ethernet, USB-Ethernet, PHY/MDIO/PCS/DSA,
 # and supported virtual-NIC modules in the signed kernel tree. No storage drivers
 # or filesystems are copied into the rescue initramfs.
-# Required for BusyBox udhcpc to create AF_PACKET sockets.
+# Required for BusyBox udhcpc to create AF_PACKET sockets and for on-demand
+# read-only SSHFS mounts in the target RAM environment.
 af_packet
+fuse

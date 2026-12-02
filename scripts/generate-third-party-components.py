@@ -190,7 +190,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rootfs", type=Path, required=True, help="Extracted initramfs root used in the public release")
     parser.add_argument("--output", type=Path, default=ROOT / "THIRD_PARTY_COMPONENTS.yaml")
-    parser.add_argument("--version", default=os.environ.get("LX_RESCUE_VERSION", "0.2.0"))
+    parser.add_argument("--version", default=os.environ.get("LX_RESCUE_VERSION", "0.2.1"))
     args = parser.parse_args()
     version = args.version
     source_url = f"https://github.com/themrsbusta/LX-Rescue/releases/download/v{version}/LX-Rescue-{version}-GPL-sources.tar.gz"

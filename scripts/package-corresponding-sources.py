@@ -34,6 +34,8 @@ COPY_PATHS = (
     "ARCHITECTURE.md",
     "CHANGELOG.md",
     "VALIDATION.md",
+    "VALIDATION-0.2.0.md",
+    "VALIDATION-0.2.1.md",
     "VALIDATION-0.1.2.md",
     "VALIDATION-0.1.1.md",
     "VALIDATION-0.1.0.md",

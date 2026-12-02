@@ -12,6 +12,7 @@ The project is maintained by **Panthera Research**. LX-Rescue is an operating en
 - Automatic loading of every Ethernet driver and required firmware available in the pinned Alpine kernel module tree, including compatible USB and PC Card network adapters; DHCP starts independently on every detected Ethernet interface.
 - Boot-time Dropbear SSH with root/password authentication and SFTP.
 - Transfer and execution of external tools and their libraries in RAM, or on-demand installation through Alpine apk; guest-side compilation is not required.
+- Kernel FUSE support for operator-installed fuse3 and sshfs, including read-only SFTP mounts from RAM.
 - RAM-backed `/run` and `/tmp`; no automatic local-disk mounting or modification.
 - No graphical interface, embedded AI, client preregistration, MAC whitelist, or DHCP reservation requirement.
 
@@ -32,13 +33,13 @@ The project is maintained by **Panthera Research**. LX-Rescue is an operating en
 
 ## Deploy the release
 
-Download the `LX-Rescue-0.2.0-x86_64.tar.gz` asset and `LX-Rescue-0.2.0.SHA256SUMS` from the [v0.2.0 release](https://github.com/themrsbusta/LX-Rescue/releases/tag/v0.2.0), then verify the archive before extracting it:
+Download the `LX-Rescue-0.2.1-x86_64.tar.gz` asset and `LX-Rescue-0.2.1.SHA256SUMS` from the [v0.2.1 release](https://github.com/themrsbusta/LX-Rescue/releases/tag/v0.2.1), then verify the archive before extracting it:
 
 ```sh
-sha256sum -c LX-Rescue-0.2.0.SHA256SUMS
-mkdir LX-Rescue-0.2.0
-tar -xzf LX-Rescue-0.2.0-x86_64.tar.gz -C LX-Rescue-0.2.0
-cd LX-Rescue-0.2.0
+sha256sum -c LX-Rescue-0.2.1.SHA256SUMS
+mkdir LX-Rescue-0.2.1
+tar -xzf LX-Rescue-0.2.1-x86_64.tar.gz -C LX-Rescue-0.2.1
+cd LX-Rescue-0.2.1
 ```
 
 Select the interface connected to the client LAN. The deployment script detects its IPv4 address and subnet, renders all PXE URLs, and activates only the LX-Rescue services:
@@ -72,7 +73,7 @@ Models operating LX-Rescue should follow the [client identification and labeling
 
 ## Source and reproduction
 
-The source tree is browsable in this repository. It includes the initramfs scripts, matching kernel configuration, Ethernet driver inventory, PXE and dnsmasq templates, service units, assembly/deployment scripts, tests, and license inventory. The corresponding GPL and LGPL source inputs, Alpine recipes, patches, configurations, and iPXE source are in the [`LX-Rescue-0.2.0-GPL-sources.tar.gz`](https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz) asset next to the binary. Verify it with `LX-Rescue-0.2.0-GPL-sources.SHA256SUMS`; the archive also contains an internal `SHA256SUMS` for its source files. The kernel and Alpine packages are pinned to verified prebuilt inputs; assembling the rescue image does not compile the kernel or userspace components.
+The source tree is browsable in this repository. It includes the initramfs scripts, matching kernel configuration, Ethernet driver inventory, PXE and dnsmasq templates, service units, assembly/deployment scripts, tests, and license inventory. The corresponding GPL and LGPL source inputs, Alpine recipes, patches, configurations, and iPXE source are in the [`LX-Rescue-0.2.1-GPL-sources.tar.gz`](https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.1/LX-Rescue-0.2.1-GPL-sources.tar.gz) asset next to the binary. Verify it with `LX-Rescue-0.2.1-GPL-sources.SHA256SUMS`; the archive also contains an internal `SHA256SUMS` for its source files. The kernel and Alpine packages are pinned to verified prebuilt inputs; assembling the rescue image does not compile the kernel or userspace components.
 
 To fetch and verify those inputs and assemble the base image:
 
@@ -81,17 +82,19 @@ python3 scripts/fetch-alpine-inputs.py
 sudo ./scripts/assemble-alpine.sh
 ```
 
-To validate and create the corresponding-source asset for the v0.2.0 binary, run `python3 scripts/package-corresponding-sources.py`. The script checks the release archive digest, every pinned Alpine recipe file, every locally recorded source checksum, all required upstream source archives, and the iPXE source/binary checksums before packaging; it does not compile components. See [`SOURCE_DISTRIBUTION.md`](SOURCE_DISTRIBUTION.md) for source coverage and packaging details.
+To validate and create the corresponding-source asset for the v0.2.1 binary, run `python3 scripts/package-corresponding-sources.py`. The script checks the release archive digest, every pinned Alpine recipe file, every locally recorded source checksum, all required upstream source archives, and the iPXE source/binary checksums before packaging; it does not compile components. See [`SOURCE_DISTRIBUTION.md`](SOURCE_DISTRIBUTION.md) for source coverage and packaging details.
 
-The resulting root account is locked. Deployment personalizes a copy of the base initramfs with that server's private password hash and CA certificate. See [architecture](ARCHITECTURE.md), [license notices](THIRD_PARTY_NOTICES.md), and [validation results](VALIDATION.md).
+The resulting root account is locked. Deployment personalizes a copy of the base initramfs with that server's private password hash and CA certificate. See [architecture](ARCHITECTURE.md), [license notices](THIRD_PARTY_NOTICES.md), and [0.2.1 validation results](VALIDATION-0.2.1.md).
 
 ## On-demand Alpine packages
 
 The base initramfs retains Alpine `apk-tools`, the `/lib/apk/db/installed` database, official Alpine APK signing keys, and repositories for Alpine v3.24 `main` and `community`. After DHCP and DNS are available, run `apk update` and `apk add lscpu`. Repository access needs client Internet connectivity. APK index caches and installed tools use RAM only; a PXE reboot returns to the clean base image.
 
+Version 0.2.1 also loads the ABI-matched kernel FUSE module and creates /dev/fuse with permissions 0600 for root. To provision SSHFS in RAM, use `apk update && apk add fuse3 sshfs`; see [read-only SSHFS](docs/sshfs-readonly.md) for mounting and cleanup. Neither package is included in the base image.
+
 ## Validation and limitations
 
-Release 0.2.0 reuses the signature-verified Alpine kernel, modules, firmware, and prebuilt userspace. It keeps the complete Ethernet driver set and adds Alpine apk-tools, the installed package database, official signing keys, and the v3.24 main/community repositories for on-demand RAM-only packages. No components are compiled locally.
+Release 0.2.1 reuses the signature-verified Alpine kernel, modules, firmware, and prebuilt userspace. It keeps the complete Ethernet driver set, Alpine apk-tools, the installed package database, official signing keys, and the v3.24 main/community repositories for on-demand RAM-only packages. It adds the ABI-matched FUSE module so operators can install fuse3 and sshfs on demand for read-only SFTP mounts. No components are compiled locally.
 
 This release targets x86_64 only. Secure Boot, local persistent storage, automatic disk mounting, graphical access, embedded AI, and full recovery tools remain out of scope. The base image includes apk-tools for on-demand packages; installed files and APK index caches live in RAM and disappear on reboot.
 
