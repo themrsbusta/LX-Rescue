@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Create a one-time random root password without displaying it."""
+"""Create the public default root password without displaying it."""
 
 import os
-import secrets
 import sys
 from pathlib import Path
+
+DEFAULT_ROOT_PASSWORD = b"123\n"
 
 
 path = Path(sys.argv[1])
@@ -17,5 +18,5 @@ except FileExistsError:
     raise SystemExit(0)
 
 with os.fdopen(fd, "wb") as stream:
-    stream.write(secrets.token_urlsafe(32).encode("ascii") + b"\n")
+    stream.write(DEFAULT_ROOT_PASSWORD)
 os.chmod(path, 0o600)

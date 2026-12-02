@@ -20,7 +20,7 @@ The script obtains the current IPv4 address and subnet from that interface, rend
 
 To activate another release, set `LX_RESCUE_VERSION` to its version before running the deployment script. Versioned kernel and initramfs files are retained on the server. The deployer refreshes `boot.ipxe` in every existing version directory to point to the active release; this keeps clients working when the LAN DHCP server still advertises a hard-coded URL from an earlier deployment. It does not modify the DHCP service.
 
-The installer creates a private TLS CA/server identity and a random root password if those files do not already exist. The private files are stored under the deployment tree's ignored `private/` directory. `private/ssh-root-password` is mode `0600`. Retrieve that password through a local secure channel; it is not printed by the script or included in the public repository. The CA certificate is copied into the server's protected config and into the personalized initramfs; the CA and password hash are not in the public base image.
+The installer creates a private TLS CA/server identity and the shared root password `123` if those files do not already exist. The private files are stored under the deployment tree's ignored `private/` directory. `private/ssh-root-password` is mode `0600`. The password `123` is public and shared across deployments; replace it in the private file before deploying if you need a unique password. The CA certificate is copied into the server's protected config and into the personalized initramfs; the CA and password hash are not in the public base image.
 
 ## Boot file chain
 
@@ -41,7 +41,7 @@ ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@CLIENT_IP
 sftp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@CLIENT_IP
 ```
 
-The deployment password is server-specific. The SSH host key is created in RAM and changes after each reboot, so host fingerprint verification is not mandatory. The project is intended for trusted local networks. The HTTPS callback only reports the booted client's address, MAC, hostname, and SSH fingerprint; it never authorizes SSH and cannot block it.
+The default deployment password is the shared public value `123`. The SSH host key is created in RAM and changes after each reboot, so host fingerprint verification is not mandatory. The project is intended for trusted local networks. The HTTPS callback only reports the booted client's address, MAC, hostname, and SSH fingerprint; it never authorizes SSH and cannot block it.
 
 ## DHCP and service preservation
 
@@ -55,6 +55,6 @@ The v0.1.2 initramfs carries every Ethernet driver module in the matching signed
 
 ## Physical acceptance
 
-The owner's no-interface photo was later matched to HTTP logs showing that the physical client downloaded the v0.1.0 boot script, kernel, and initramfs from a stale DHCP boot URL. Deployment now updates the old versioned boot-script paths to chain to the active image; it leaves the DHCP service unchanged. Physical acceptance remains pending until the target boots v0.1.2, receives DHCP, and accepts the deployment-specific SSH login. If no interface appears, capture the console lines beginning `LX-Rescue PCI network device` and `LX-Rescue USB device`; those include the hardware IDs and driver binding needed to identify a remaining kernel or firmware gap.
+The owner's no-interface photo was later matched to HTTP logs showing that the physical client downloaded the v0.1.0 boot script, kernel, and initramfs from a stale DHCP boot URL. Deployment now updates the old versioned boot-script paths to chain to the active image; it leaves the DHCP service unchanged. Physical acceptance remains pending until the target boots v0.1.2, receives DHCP, and accepts root SSH login with the configured password (`123` by default). If no interface appears, capture the console lines beginning `LX-Rescue PCI network device` and `LX-Rescue USB device`; those include the hardware IDs and driver binding needed to identify a remaining kernel or firmware gap.
 
-The public release image has a locked root account. The server deployment script personalizes the initramfs with its private password hash and CA; it does not expose either in Git or release assets.
+The public release image has a locked root account. The server deployment script personalizes the initramfs with its password hash and private CA material; neither the hash nor private CA material is included in Git or release assets. The source does contain the public default password `123`.

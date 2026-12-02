@@ -49,7 +49,7 @@ sudo LX_RESCUE_INTERFACE=enp1s0 ./scripts/deploy-pxe.sh
 
 Optional server ports are configurable with `LX_RESCUE_HTTP_PORT` (default `8088`) and `LX_RESCUE_HOSTKEY_PORT` (default `8445`). The PXE proxy is restricted to the selected interface. It supports unknown LAN PXE clients without MAC registration or reservations.
 
-On first deployment, the server creates a random root password and a private TLS identity. The password is stored on the PXE server in `private/ssh-root-password` with mode `0600`; the public release contains a locked root account and no deployment certificate. Keep the server-side password file private and use its contents as the password for rescue clients.
+On first deployment, the server sets the root password to the public default `123` and creates a private TLS identity. The password is stored on the PXE server in `private/ssh-root-password` with mode `0600`; the public release contains a locked root account and no deployment certificate. The default password is shared across deployments; change the server-side file before deployment if you need a unique password.
 
 After a client boots, connect to its DHCP address:
 

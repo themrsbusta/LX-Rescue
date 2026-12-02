@@ -12,7 +12,7 @@
 
 The image uses Alpine Linux 3.24.4 x86_64 prebuilt components. The kernel is `6.18.60-0-lts`; its modules and firmware come from the matching signature-verified Alpine netboot modloop. The network-only initramfs includes all 242 Ethernet modules in that tree, 28 USB/PC Card network-bus support modules, two virtual-network transports, their dependency closure, and every firmware file declared by those selected modules. `configs/alpine-kernel.config` records the exact prebuilt kernel configuration and `configs/alpine-modules.txt` adds the required `af_packet` protocol module. The selector checks each module's `vermagic` against the kernel release before packaging it.
 
-The userspace contains BusyBox, musl, Dropbear, OpenSSH's SFTP server, curl, kmod, and the libraries needed by those services. Alpine's package manager and its cache are removed from the final runtime image. The root account in the public release image is locked. Deployment creates a per-server password and TLS identity, then inserts only a password hash and the public CA certificate into the image copy served to PXE clients.
+The userspace contains BusyBox, musl, Dropbear, OpenSSH's SFTP server, curl, kmod, and the libraries needed by those services. Alpine's package manager and its cache are removed from the final runtime image. The root account in the public release image is locked. Deployment defaults to the shared root password `123` and creates a per-server TLS identity, then inserts only a password hash and the public CA certificate into the image copy served to PXE clients.
 
 The initramfs mounts `/dev`, `/proc`, `/sys`, `/dev/pts`, `/run`, and `/tmp`. `/run` and `/tmp` are tmpfs. Local block devices may appear under `/dev`, but no filesystem is mounted automatically. Operator-authorized mounts can be performed explicitly, including read-only mounts.
 
@@ -26,7 +26,7 @@ The selected driver tree covers the Ethernet drivers shipped with the pinned Alp
 
 After DHCP succeeds, the initramfs generates an ephemeral Ed25519 Dropbear host key under `/run` and starts Dropbear on TCP port 22. The deployed root password is set before boot; SSH does not wait for discovery, enrollment, a server-issued host key, or a fingerprint approval. Root/password SSH provides administrative shell commands. OpenSSH's SFTP server is provided as the Dropbear SFTP subsystem.
 
-Host-key verification is not mandatory in this release. The host key is regenerated after reboot, so its fingerprint changes. The deployment-specific root password is stored on the PXE server with restrictive permissions and is never part of the public source or base release image.
+Host-key verification is not mandatory in this release. The host key is regenerated after reboot, so its fingerprint changes. The public source sets the default root password to `123`; the base release image still keeps root locked, and deployment inserts only its hash into the personalized image. Operators can replace the default in the private deployment file.
 
 ## Discovery callback
 
