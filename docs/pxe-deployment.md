@@ -1,4 +1,4 @@
-# PXE deployment (v0.1.1)
+# PXE deployment (v0.1.2)
 
 The deployer starts three LX-Rescue services on one explicitly selected client-LAN interface:
 
@@ -51,12 +51,10 @@ The deployer does not edit the DHCP server's config or restart the server's unre
 
 ## Network driver coverage
 
-The v0.1.1 initramfs carries every Ethernet driver module in the matching signed Alpine kernel module tree, along with the USB and PC Card bus modules needed to enumerate network adapters, virtual-network transports, module dependencies, and referenced firmware. It checks the module ABI against the prebuilt kernel before packaging, then gzip-compresses modules using the matching kernel's configured decompressor to reduce RAM use. Storage and filesystem modules are not included. The tested QEMU adapters cover PCnet, e1000, e1000e, igb, RTL8139, NE2000 PCI, virtio-net, VMware vmxnet3, and USB CDC Ethernet.
+The v0.1.2 initramfs carries every Ethernet driver module in the matching signed Alpine kernel module tree, along with the USB and PC Card bus modules needed to enumerate network adapters, virtual-network transports, module dependencies, and referenced firmware. It checks the module ABI against the prebuilt kernel before packaging, then gzip-compresses modules using the matching kernel's configured decompressor to reduce RAM use. Storage and filesystem modules are not included. Startup first resolves device aliases. If that yields no network interface, it tries every included network driver from the pinned kernel tree and checks aliases again. If the complete pass still yields no interface, the console lists PCI Ethernet-class IDs and USB devices to make a remaining kernel or firmware gap diagnosable. No host-specific module allowlist is generated.
 
-## Tests
+## Physical acceptance
 
-- `python3 scripts/test-qemu-network-matrix.py` checks the nine adapters above at 256 MiB, including automatic module selection, DHCP, root/password SSH commands, and the absence of storage mounts.
-- `python3 scripts/test-qemu-pcnet-smoke.py` is a quick PCnet DHCP smoke test.
-- `sudo python3 scripts/test-qemu.py --nic pcnet` exercises the isolated BIOS/UEFI PXE chain, discovery, SSH/SFTP, external tool transfer/execution, no-storage-module scope, and reboot-to-PXE. It requires QEMU, dnsmasq, iPXE/OVMF firmware, and local test credentials. Create local credentials without activating PXE services by running `sudo ./scripts/generate-credentials.py private/ssh-root-password` and `sudo ./scripts/create-pxe-pki.sh` first.
+The v0.1.1 physical boot report showed no Ethernet interface. Do not treat earlier virtual adapter runs as acceptance of v0.1.2. The release remains pending until the physical target boots this version, receives DHCP, and accepts the deployment-specific SSH login. If it still has no interface, capture the console lines beginning `LX-Rescue PCI network device` and `LX-Rescue USB device`; those include the hardware IDs and matched driver state needed to address a real kernel coverage or firmware gap.
 
-The public release image has a locked root account. The test scripts create temporary test credentials and do not use the deployment password from the server.
+The public release image has a locked root account. The server deployment script personalizes the initramfs with its private password hash and CA; it does not expose either in Git or release assets.

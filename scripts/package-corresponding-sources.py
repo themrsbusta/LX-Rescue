@@ -34,6 +34,7 @@ COPY_PATHS = (
     "ARCHITECTURE.md",
     "CHANGELOG.md",
     "VALIDATION.md",
+    "VALIDATION-0.1.1.md",
     "VALIDATION-0.1.0.md",
     "docs",
     "board/lx-rescue",

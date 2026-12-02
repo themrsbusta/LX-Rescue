@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-VERSION="${LX_RESCUE_VERSION:-0.1.1}"
+VERSION="${LX_RESCUE_VERSION:-0.1.2}"
 BUILD="${LX_RESCUE_BUILD_DIR:-$ROOT/build.tempd}"
 ARTIFACTS="${LX_RESCUE_ARTIFACT_DIR:-$ROOT/artifacts}"
 VENDOR="$ROOT/vendor/alpine"
@@ -112,6 +112,7 @@ python3 "$ROOT/scripts/select-alpine-modules.py" \
 	--dest-root "$ROOTFS/lib/modules/$KERNEL_RELEASE" \
 	--module-list "$ROOT/configs/alpine-modules.txt" \
 	--network-fallback-file "$ROOTFS/etc/lx-rescue/network-aliasless-modules" \
+	--network-module-list-file "$ROOTFS/etc/lx-rescue/network-modules" \
 	--network-driver-manifest-file "$ROOT/licenses/alpine-network-driver-inventory.tsv"
 python3 "$ROOT/scripts/compress-kernel-modules.py" "$ROOTFS/lib/modules/$KERNEL_RELEASE"
 chroot "$ROOTFS" /sbin/depmod -a "$KERNEL_RELEASE"

@@ -1,40 +1,29 @@
-# Validation report for v0.1.1
+# Validation report for v0.1.2
 
-The image reuses the signature-verified Alpine Linux 3.24.4 x86_64 kernel and prebuilt userspace. No kernel or third-party component was compiled. The kernel is `6.18.60-0-lts`; its SHA-256 is `4b7fd8c62d98e10fec5cad572a2e5e4446ab8c83db06015521824556514581fc`. The final locked initramfs is 32,007,257 bytes (30.5 MiB), below the 64 MiB target.
+## Hardware report and correction
 
-All 242 Ethernet modules in the matching Alpine module tree, 28 USB/PC Card bus modules, two virtual-network transports, their dependency closure, and 101 referenced firmware files are included. All 305 selected modules match the kernel ABI and are gzip-compressed using the decompressor already enabled in the signed kernel configuration. This reduced the unpacked initramfs from about 87 MB to about 41 MB and resolved the 256 MiB UEFI memory failure found during validation.
+The owner reported that v0.1.1 reached initramfs but printed `no supported Ethernet interface found` on the physical target. This exposed a startup gap: v0.1.1 included the full Ethernet driver set, but only loaded drivers resolved from the machine's exposed modaliases plus modules without aliases. The failed boot had not proven that all included drivers were attempted.
 
-## Functional tests
+Version 0.1.2 preserves exact modalias matching as the first path. If it produces no network interface, startup now attempts every Ethernet, network-bus, and virtual-NIC module included from the same signed Alpine kernel tree, then scans device aliases again. If no interface appears, it prints PCI Ethernet-class device IDs, driver binding and modalias data, plus enumerated USB device IDs. This gives the next physical boot a complete driver attempt and useful hardware evidence if the selected kernel cannot bind the NIC.
 
-| Test | Environment | Result |
-|---|---|---|
-| Automatic module selection, DHCP, root/password SSH command, and no disk mount | QEMU, 256 MiB, PCnet | PASS (`pcnet32`) |
-| Same network and SSH checks | QEMU, 256 MiB, e1000 | PASS |
-| Same network and SSH checks | QEMU, 256 MiB, e1000e | PASS |
-| Same network and SSH checks | QEMU, 256 MiB, igb | PASS |
-| Same network and SSH checks | QEMU, 256 MiB, RTL8139 | PASS (`8139cp`) |
-| Same network and SSH checks | QEMU, 256 MiB, NE2000 PCI | PASS |
-| Same network and SSH checks | QEMU, 256 MiB, virtio-net PCI | PASS (`virtio_net` via `virtio_pci`) |
-| Same network and SSH checks | QEMU, 256 MiB, VMware vmxnet3 | PASS |
-| USB enumeration, automatic driver selection, DHCP, root/password SSH | QEMU, 256 MiB, USB CDC Ethernet | PASS (`cdc_ether`) |
-| Unknown-client BIOS PXE, dynamic DHCP with no registration/reservation, boot script and kernel URLs | Isolated QEMU network, 256 MiB, e1000 | PASS |
-| Root/password SSH and discovery callback that does not gate SSH | Isolated QEMU network, 256 MiB | PASS |
-| Root administrative command, SFTP upload/download, static tool, dynamic musl and glibc tools, transferred script | Isolated QEMU network, 256 MiB | PASS |
-| Reboot to PXE, restored DHCP/SSH, second discovery, temporary-file loss | Isolated QEMU network, 256 MiB | PASS |
-| UEFI HTTP Boot through iPXE 2.0.0 and root/password SSH | QEMU OVMF, 256 MiB | PASS |
-| Storage/filesystem module scope and automatic mounting | QEMU, no local disk | PASS; storage and filesystem modules are absent |
-| External VMware BIOS PXE with the new v0.1.1 deployment | Operator test | PENDING |
+No driver list is specific to the host that builds or deploys the image. The build selects all 242 Ethernet modules available in the pinned Alpine `6.18.60-0-lts` module tree, 28 USB/PC Card bus-support modules, two virtual-network transports, their module dependency closure, and 101 firmware files referenced by those modules. Each selected module's ABI matches the prebuilt kernel. Driver sources are not recompiled.
 
-The nine-adapter network matrix completed against the compressed-module initramfs. A separate full PXE integration run completed BIOS, UEFI, DHCP, SSH, file transfer, external-tool execution, and reboot validation.
+## Validation status
 
-One QEMU-only PCnet PXE-ROM run did not complete the large kernel HTTP transfer: its packet capture showed a persistent TCP retransmission on the distribution's emulated PCnet iPXE ROM. The full PXE chain passed with the e1000 ROM, and the PCnet Linux driver passed DHCP and SSH in the 256 MiB network matrix. The VMware client's PCnet PXE flow remains for the operator to validate against the deployed service.
+| Item | Result |
+|---|---|
+| Existing kernel, module, firmware integrity and ABI records | PASS; inputs are unchanged from v0.1.1 |
+| Static shell/Python syntax and generated inventory validation | PASS; runtime fallback list matches all 272 inventoried network/bus modules; assembled 305-module closure and license inventory regenerated |
+| Full driver-attempt fallback in initramfs | Included; physical confirmation pending |
+| Physical target boots, obtains DHCP, and accepts SSH | PENDING operator retest |
+| QEMU/VMware validation for this correction | Not used as acceptance evidence |
 
-## Integrity and packaging checks
+The photo from the owner establishes the v0.1.1 failure. It does not establish that v0.1.2 has passed on the target; that requires another physical boot. The image reports the PCI IDs and USB devices when it still cannot find an interface, so any remaining kernel-coverage or firmware gap can be identified without narrowing the shipped driver inventory to one machine.
 
-- Verified the Alpine netboot and mini-rootfs signatures against the pinned Alpine release-key fingerprint and checked all package hashes.
-- Checked every selected module's `vermagic` against `6.18.60-0-lts`; the assembly also verified PCnet, vmxnet3, and virtio PCI aliases.
-- Mapped all 101 firmware files to their exact entries in the matching `WHENCE` inventory and retained their applicable license texts.
-- Confirmed the public root password is locked, the deployment CA slot is empty, and the base initramfs contains no private keys.
-- Preserved the v0.1.0 binary and corresponding-source assets; v0.1.1 uses separate versioned artifacts and checksum manifests.
+## Image design and release integrity
 
-No client hardware, local storage, or filesystem modification was used during the isolated tests. Physical/VMware validation is still outstanding.
+- x86_64, Alpine Linux 3.24.4 prebuilt userspace and signature-verified `6.18.60-0-lts` kernel.
+- RAM-only initramfs; no automatic disk mounts or writes.
+- DHCP and root/password SSH start when an Ethernet interface is detected; SSH does not depend on the optional discovery callback.
+- All bundled firmware notices are retained. The existing DHCP service remains authoritative when the PXE proxy is deployed.
+- The v0.1.0 and v0.1.1 release assets remain unchanged; v0.1.2 uses separate versioned artifacts and checksums.

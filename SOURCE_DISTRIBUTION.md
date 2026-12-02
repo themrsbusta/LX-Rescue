@@ -1,8 +1,8 @@
 # Corresponding source distribution
 
-The original `v0.1.0` binary and corresponding-source assets remain unchanged.
-Version `v0.1.1` has its own `LX-Rescue-0.1.1-x86_64.tar.gz` binary and
-`LX-Rescue-0.1.1-GPL-sources.tar.gz` corresponding-source asset. Its binary
+The original `v0.1.0` and `v0.1.1` binary and corresponding-source assets remain
+unchanged. Version `v0.1.2` has its own `LX-Rescue-0.1.2-x86_64.tar.gz` binary
+and `LX-Rescue-0.1.2-GPL-sources.tar.gz` corresponding-source asset. Its binary
 digest is pinned by `licenses/corresponding/SOURCE_INPUTS.json` and verified
 against the versioned SHA-256 release asset before source packaging.
 
@@ -25,14 +25,15 @@ x86_64 netboot archive; the released kernel hash matches that archive's
 `boot/vmlinuz-lts` hash. Linux source is not an upstream
 `linux-6.18.60.tar.xz` archive.
 
-The original v0.1.0 archive contains 92 modules. Version 0.1.1 carries all 305
+The original v0.1.0 archive contains 92 modules. Version 0.1.2 carries all 305
 selected modules from this same kernel source and package revision, compressed
 with gzip because the signed kernel configuration supports module
 decompression. Each included module's path and hash and its `MODULE_LICENSE`
 tag are recorded in `THIRD_PARTY_COMPONENTS.yaml`. The separate
 `licenses/alpine-network-driver-inventory.tsv` records every supported
 Ethernet driver path, bus alias coverage, ABI vermagic, and automatic-load
-method. A module tag is a kernel-loader compatibility label; consult the
+method. The initramfs also generates a complete network-module list and tries
+every listed driver if hardware alias matching produces no interface. A module tag is a kernel-loader compatibility label; consult the
 per-file SPDX identifiers in the Linux source for the precise source license.
 
 ## Userspace source
@@ -80,7 +81,7 @@ User Product transaction. This release is a software-only download; no
 consumer hardware transaction by Panthera Research was identified. Reassess
 if the image is later conveyed preinstalled with consumer hardware.
 
-The original v0.1.0 archive contains 45 firmware blobs. Version 0.1.1 contains
+The original v0.1.0 archive contains 45 firmware blobs. Version 0.1.2 contains
 101 selected blobs; their path, SHA-256, exact upstream `WHENCE` notices, and
 applicable license texts are included under `licenses/firmware/`. The blobs
 remain in the matching binary/initramfs asset. No copyright holder is replaced
@@ -103,10 +104,10 @@ GitHub release as the binary archive. From the directory containing both
 files, run:
 
 ```sh
-sha256sum -c LX-Rescue-0.1.1-GPL-sources.SHA256SUMS
-mkdir LX-Rescue-0.1.1-GPL-sources
-tar -xzf LX-Rescue-0.1.1-GPL-sources.tar.gz -C LX-Rescue-0.1.1-GPL-sources
-cd LX-Rescue-0.1.1-GPL-sources/LX-Rescue-0.1.1-GPL-sources
+sha256sum -c LX-Rescue-0.1.2-GPL-sources.SHA256SUMS
+mkdir LX-Rescue-0.1.2-GPL-sources
+tar -xzf LX-Rescue-0.1.2-GPL-sources.tar.gz -C LX-Rescue-0.1.2-GPL-sources
+cd LX-Rescue-0.1.2-GPL-sources/LX-Rescue-0.1.2-GPL-sources
 sha256sum -c SHA256SUMS
 ```
 

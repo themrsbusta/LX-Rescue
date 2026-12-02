@@ -32,13 +32,13 @@ The project is maintained by **Panthera Research**. LX-Rescue is an operating en
 
 ## Deploy the release
 
-Download the `LX-Rescue-0.1.1-x86_64.tar.gz` asset and `LX-Rescue-0.1.1.SHA256SUMS` from the [v0.1.1 release](https://github.com/themrsbusta/LX-Rescue/releases/tag/v0.1.1), then verify the archive before extracting it:
+Download the `LX-Rescue-0.1.2-x86_64.tar.gz` asset and `LX-Rescue-0.1.2.SHA256SUMS` from the [v0.1.2 release](https://github.com/themrsbusta/LX-Rescue/releases/tag/v0.1.2), then verify the archive before extracting it:
 
 ```sh
-sha256sum -c LX-Rescue-0.1.1.SHA256SUMS
-mkdir LX-Rescue-0.1.1
-tar -xzf LX-Rescue-0.1.1-x86_64.tar.gz -C LX-Rescue-0.1.1
-cd LX-Rescue-0.1.1
+sha256sum -c LX-Rescue-0.1.2.SHA256SUMS
+mkdir LX-Rescue-0.1.2
+tar -xzf LX-Rescue-0.1.2-x86_64.tar.gz -C LX-Rescue-0.1.2
+cd LX-Rescue-0.1.2
 ```
 
 Select the interface connected to the client LAN. The deployment script detects its IPv4 address and subnet, renders all PXE URLs, and activates only the LX-Rescue services:
@@ -70,7 +70,7 @@ The discovery callback reports the booted client's IP, MAC, hostname, and SSH pu
 
 ## Source and reproduction
 
-The source tree is browsable in this repository. It includes the initramfs scripts, matching kernel configuration, Ethernet driver inventory, PXE and dnsmasq templates, service units, assembly/deployment scripts, tests, and license inventory. The corresponding GPL and LGPL source inputs, Alpine recipes, patches, configurations, and iPXE source are in the [`LX-Rescue-0.1.1-GPL-sources.tar.gz`](https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.1/LX-Rescue-0.1.1-GPL-sources.tar.gz) asset next to the binary. Verify it with `LX-Rescue-0.1.1-GPL-sources.SHA256SUMS`; the archive also contains an internal `SHA256SUMS` for its source files. The kernel and Alpine packages are pinned to verified prebuilt inputs; assembling the rescue image does not compile the kernel or userspace components.
+The source tree is browsable in this repository. It includes the initramfs scripts, matching kernel configuration, Ethernet driver inventory, PXE and dnsmasq templates, service units, assembly/deployment scripts, tests, and license inventory. The corresponding GPL and LGPL source inputs, Alpine recipes, patches, configurations, and iPXE source are in the [`LX-Rescue-0.1.2-GPL-sources.tar.gz`](https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.2/LX-Rescue-0.1.2-GPL-sources.tar.gz) asset next to the binary. Verify it with `LX-Rescue-0.1.2-GPL-sources.SHA256SUMS`; the archive also contains an internal `SHA256SUMS` for its source files. The kernel and Alpine packages are pinned to verified prebuilt inputs; assembling the rescue image does not compile the kernel or userspace components.
 
 To fetch and verify those inputs and assemble the base image:
 
@@ -79,13 +79,13 @@ python3 scripts/fetch-alpine-inputs.py
 sudo ./scripts/assemble-alpine.sh
 ```
 
-To validate and create the corresponding-source asset for the v0.1.1 binary, run `python3 scripts/package-corresponding-sources.py`. The script checks the release archive digest, every pinned Alpine recipe file, every locally recorded source checksum, all required upstream source archives, and the iPXE source/binary checksums before packaging; it does not compile components. See [`SOURCE_DISTRIBUTION.md`](SOURCE_DISTRIBUTION.md) for source coverage and packaging details.
+To validate and create the corresponding-source asset for the v0.1.2 binary, run `python3 scripts/package-corresponding-sources.py`. The script checks the release archive digest, every pinned Alpine recipe file, every locally recorded source checksum, all required upstream source archives, and the iPXE source/binary checksums before packaging; it does not compile components. See [`SOURCE_DISTRIBUTION.md`](SOURCE_DISTRIBUTION.md) for source coverage and packaging details.
 
 The resulting root account is locked. Deployment personalizes a copy of the base initramfs with that server's private password hash and CA certificate. See [architecture](ARCHITECTURE.md), [license notices](THIRD_PARTY_NOTICES.md), and [validation results](VALIDATION.md).
 
 ## Validation and limitations
 
-Release 0.1.1 reuses the signature-verified Alpine kernel and prebuilt userspace. Its initramfs includes all 242 Ethernet modules in the matching Alpine kernel module tree, 28 USB/PC Card network-bus support modules, two virtual-network transports, their dependency closure, and 101 firmware files referenced by those modules. Network tests cover DHCP, root/password SSH commands, and no local-disk mounts at 256 MiB RAM across PCI and USB QEMU adapters. The full test record and any remaining validation are listed in [VALIDATION.md](VALIDATION.md).
+Release 0.1.2 reuses the signature-verified Alpine kernel and prebuilt userspace. Its initramfs includes all 242 Ethernet modules in the matching Alpine kernel module tree, 28 USB/PC Card network-bus support modules, two virtual-network transports, their dependency closure, and 101 firmware files referenced by those modules. Startup first matches device aliases; if that finds no interface, it attempts the complete included network-driver inventory and logs detected PCI network IDs and USB devices if no interface appears. The physical machine report from 0.1.1 showed that carrying the drivers without attempting all of them was insufficient. See [VALIDATION.md](VALIDATION.md); physical confirmation of the corrected boot remains pending.
 
 This release targets x86_64 only. Secure Boot, local persistent storage, automatic disk mounting, graphical access, package management, agent-specific software, and full recovery tools are out of scope.
 

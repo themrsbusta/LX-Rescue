@@ -79,6 +79,7 @@ def main() -> int:
     parser.add_argument("--dest-root", type=Path, required=True)
     parser.add_argument("--module-list", type=Path, required=True)
     parser.add_argument("--network-fallback-file", type=Path)
+    parser.add_argument("--network-module-list-file", type=Path)
     parser.add_argument("--network-driver-manifest-file", type=Path)
     args = parser.parse_args()
 
@@ -185,6 +186,14 @@ def main() -> int:
         args.network_fallback_file.write_text(
             "# Ethernet/network modules without a bus modalias; loaded as a compatibility fallback.\n"
             + "\n".join(fallback_modules) + ("\n" if fallback_modules else ""),
+            encoding="utf-8",
+        )
+
+    if args.network_module_list_file:
+        args.network_module_list_file.parent.mkdir(parents=True, exist_ok=True)
+        args.network_module_list_file.write_text(
+            "# Complete Ethernet/network and bus-support module inventory from the matching Alpine kernel.\n"
+            + "\n".join(network_names) + ("\n" if network_names else ""),
             encoding="utf-8",
         )
 

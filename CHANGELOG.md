@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2 — Generic network-driver fallback
+
+- Addressed the physical 0.1.1 boot failure where no Ethernet interface appeared even though the complete Ethernet module set was present in the initramfs.
+- Kept device-alias matching as the first startup path, then added a fallback that attempts every Ethernet, network-bus, and virtual-NIC module included from the matching Alpine kernel tree when no interface appears.
+- Added boot diagnostics for PCI Ethernet-class devices and enumerated USB devices if the full driver pass still finds no interface.
+- Retained all 242 Ethernet modules, 28 USB/PC Card bus-support modules, two virtual-network transports, their dependencies, and the 101 referenced firmware files.
+- Reused verified prebuilt components; no kernel or component compilation and no machine-specific driver list.
+- Physical hardware confirmation is still pending; this version does not claim the reported PC has passed.
+
 ## 0.1.1 — Network access gateway
 
 - Expanded the initramfs to include all 242 Ethernet modules shipped in the exact matching Alpine `6.18.60-0-lts` module tree, plus 28 USB/PC Card bus modules, two virtual-network transports, their dependency closure, and 101 required firmware files.

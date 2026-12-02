@@ -3,63 +3,108 @@ PATH=/sbin:/bin:/usr/sbin:/usr/bin
 export PATH
 umask 077
 
-loaded=/run/lx-rescue-network-modules.loaded
+attempted=/run/lx-rescue-network-modules.attempted
 failed=/run/lx-rescue-network-modules.failed
-: >"$loaded"
+: >"$attempted"
 : >"$failed"
 loaded_count=0
 failed_count=0
 
-# Load modules that have no bus modalias first. This includes a small number
-# of legacy Ethernet drivers and bus controllers needed to enumerate USB/PC
-# Card Ethernet adapters.
-while IFS= read -r module; do
-    case "$module" in ''|\#*) continue ;; esac
-    case "$module" in *[!A-Za-z0-9_-]*) continue ;; esac
-    /usr/bin/grep -Fxq "$module" "$loaded" 2>/dev/null && continue
-    printf '%s\n' "$module" >>"$loaded"
+load_network_module() {
+    module=$1
+    case "$module" in ''|*[!A-Za-z0-9_-]*) return 0 ;; esac
+    /usr/bin/grep -Fxq "$module" "$attempted" 2>/dev/null && return 0
+    printf '%s\n' "$module" >>"$attempted"
     if /sbin/modprobe "$module" >/dev/null 2>&1; then
         loaded_count=$((loaded_count + 1))
     else
-        printf '%s no-bus-modalias\n' "$module" >>"$failed"
+        printf '%s\n' "$module" >>"$failed"
         failed_count=$((failed_count + 1))
     fi
-done </etc/lx-rescue/network-aliasless-modules
+}
 
-# The initramfs contains only Ethernet/network aliases in modules.alias for
-# loadable modules. Resolving every bus modalias therefore loads a matching
-# Ethernet driver without probing or loading video/storage drivers. Repeat
-# after a delay so a newly loaded USB/PC Card controller can enumerate its NIC.
-scan_pass=1
-while [ "$scan_pass" -le 3 ]; do
-    for alias_file in /sys/bus/*/devices/*/modalias; do
-        [ -r "$alias_file" ] || continue
-        modalias=$(/bin/cat "$alias_file" 2>/dev/null)
-        [ -n "$modalias" ] || continue
-        modules=$(/sbin/modprobe -R "$modalias" 2>/dev/null)
-        [ -n "$modules" ] || continue
-        for module in $modules; do
-            case "$module" in ''|*[!A-Za-z0-9_-]*) continue ;; esac
-            /usr/bin/grep -Fxq "$module" "$loaded" 2>/dev/null && continue
-            printf '%s\n' "$module" >>"$loaded"
-            if /sbin/modprobe "$module" >/dev/null 2>&1; then
-                loaded_count=$((loaded_count + 1))
-            else
-                printf '%s %s\n' "$module" "$modalias" >>"$failed"
-                failed_count=$((failed_count + 1))
-            fi
-        done
+network_interface_present() {
+    for net_path in /sys/class/net/*; do
+        [ -e "$net_path/device" ] || continue
+        [ "${net_path##*/}" = lo ] && continue
+        return 0
     done
-    if [ "$scan_pass" -lt 3 ]; then
-        /bin/sleep 1
-    fi
-    scan_pass=$((scan_pass + 1))
-done
+    return 1
+}
 
-echo "LX-Rescue: matched $loaded_count Ethernet/network drivers; load failures=$failed_count" >/dev/console
+scan_device_aliases() {
+    scan_pass=1
+    while [ "$scan_pass" -le 3 ]; do
+        for alias_file in /sys/bus/*/devices/*/modalias; do
+            [ -r "$alias_file" ] || continue
+            modalias=$(/bin/cat "$alias_file" 2>/dev/null)
+            [ -n "$modalias" ] || continue
+            modules=$(/sbin/modprobe -R "$modalias" 2>/dev/null)
+            [ -n "$modules" ] || continue
+            for module in $modules; do
+                load_network_module "$module"
+            done
+        done
+        if [ "$scan_pass" -lt 3 ]; then
+            /bin/sleep 1
+        fi
+        scan_pass=$((scan_pass + 1))
+    done
+}
+
+# Start with drivers that have no bus modalias, then resolve exact device
+# aliases. This is the normal fast path for the client's detected hardware.
+while IFS= read -r module; do
+    case "$module" in ''|\#*) continue ;; esac
+    load_network_module "$module"
+done </etc/lx-rescue/network-aliasless-modules
+scan_device_aliases
+
+# A few real systems expose incomplete or nonstandard modalias data. If no
+# network interface appeared, try every Ethernet, network-bus, and virtual-NIC
+# module copied from this exact kernel tree. Drivers probe only matching devices.
+if ! network_interface_present; then
+    echo "LX-Rescue: no interface after alias matching; trying complete network driver inventory" >/dev/console
+    while IFS= read -r module; do
+        case "$module" in ''|\#*) continue ;; esac
+        load_network_module "$module"
+    done </etc/lx-rescue/network-modules
+    scan_device_aliases
+fi
+
+echo "LX-Rescue: tried $loaded_count network modules successfully; load failures=$failed_count" >/dev/console
 if [ -s "$failed" ]; then
     while IFS= read -r failure; do
         echo "LX-Rescue network module load failed: $failure" >/dev/console
     done <"$failed"
 fi
+
+if ! network_interface_present; then
+    pci_network_devices=0
+    for device in /sys/bus/pci/devices/*; do
+        [ -r "$device/class" ] || continue
+        class=$(/bin/cat "$device/class" 2>/dev/null)
+        case "$class" in 0x02*) ;; *) continue ;; esac
+        pci_network_devices=$((pci_network_devices + 1))
+        vendor=$(/bin/cat "$device/vendor" 2>/dev/null)
+        product=$(/bin/cat "$device/device" 2>/dev/null)
+        driver=unbound
+        if [ -L "$device/driver" ]; then
+            driver_link=$(/bin/readlink "$device/driver" 2>/dev/null)
+            driver=${driver_link##*/}
+        fi
+        modalias=$(/bin/cat "$device/modalias" 2>/dev/null)
+        echo "LX-Rescue PCI network device: ${device##*/} ${vendor#0x}:${product#0x} driver=$driver modalias=$modalias" >/dev/console
+    done
+    [ "$pci_network_devices" -gt 0 ] || echo "LX-Rescue: no PCI Ethernet-class device is exposed by firmware" >/dev/console
+
+    for device in /sys/bus/usb/devices/*; do
+        [ -r "$device/idVendor" ] && [ -r "$device/idProduct" ] || continue
+        vendor=$(/bin/cat "$device/idVendor" 2>/dev/null)
+        product=$(/bin/cat "$device/idProduct" 2>/dev/null)
+        product_name=$(/bin/cat "$device/product" 2>/dev/null)
+        echo "LX-Rescue USB device: ${device##*/} $vendor:$product ${product_name:-unknown}" >/dev/console
+    done
+fi
+
 exit 0

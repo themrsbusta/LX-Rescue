@@ -20,7 +20,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = os.environ.get("LX_RESCUE_VERSION", "0.1.1")
+VERSION = os.environ.get("LX_RESCUE_VERSION", "0.1.2")
 ARTIFACTS = Path(os.environ.get("LX_RESCUE_ARTIFACT_DIR", ROOT / "artifacts"))
 BUILD_DIR = Path(os.environ.get("LX_RESCUE_BUILD_DIR", ROOT / "build.tempd"))
 KERNEL = ARTIFACTS / "bzImage"
