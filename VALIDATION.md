@@ -2,7 +2,9 @@
 
 ## Hardware report and correction
 
-The owner reported that v0.1.1 reached initramfs but printed `no supported Ethernet interface found` on the physical target. This exposed a startup gap: v0.1.1 included the full Ethernet driver set, but only loaded drivers resolved from the machine's exposed modaliases plus modules without aliases. The failed boot had not proven that all included drivers were attempted.
+The owner's photo showed `no supported Ethernet interface found`. A later HTTP access-log audit tied that boot to client `192.168.0.12` and confirmed it downloaded `/lx-rescue/0.1.0/boot.ipxe`, `/lx-rescue/0.1.0/bzImage`, and `/lx-rescue/0.1.0/initramfs.cpio.gz`. Therefore that photo was a v0.1.0 boot; it did not test v0.1.1 or v0.1.2. The root cause was a stale, versioned boot URL still advertised by the LAN DHCP configuration.
+
+The PXE server already held v0.1.2, but the physical client did not fetch it. The deployment script now updates `boot.ipxe` in every served version directory to chain to the active release, so stale DHCP URLs remain compatible without editing the DHCP service. The earlier versioned kernels and initramfs files are preserved.
 
 Version 0.1.2 preserves exact modalias matching as the first path. If it produces no network interface, startup now attempts every Ethernet, network-bus, and virtual-NIC module included from the same signed Alpine kernel tree, then scans device aliases again. If no interface appears, it prints PCI Ethernet-class device IDs, driver binding and modalias data, plus enumerated USB device IDs. This gives the next physical boot a complete driver attempt and useful hardware evidence if the selected kernel cannot bind the NIC.
 
@@ -15,10 +17,10 @@ No driver list is specific to the host that builds or deploys the image. The bui
 | Existing kernel, module, firmware integrity and ABI records | PASS; inputs are unchanged from v0.1.1 |
 | Static shell/Python syntax and generated inventory validation | PASS; runtime fallback list matches all 272 inventoried network/bus modules; assembled 305-module closure and license inventory regenerated |
 | Full driver-attempt fallback in initramfs | Included; physical confirmation pending |
-| Physical target boots, obtains DHCP, and accepts SSH | PENDING operator retest |
+| Physical target boots v0.1.2, obtains DHCP, and accepts SSH | PENDING operator retest after stale-URL compatibility fix |
 | QEMU/VMware validation for this correction | Not used as acceptance evidence |
 
-The photo from the owner establishes the v0.1.1 failure. It does not establish that v0.1.2 has passed on the target; that requires another physical boot. The image reports the PCI IDs and USB devices when it still cannot find an interface, so any remaining kernel-coverage or firmware gap can be identified without narrowing the shipped driver inventory to one machine.
+The photo does not establish that v0.1.2 has passed on the target; that requires another physical boot. The image reports the PCI IDs and USB devices when it still cannot find an interface, so any remaining kernel-coverage or firmware gap can be identified without narrowing the shipped driver inventory to one machine.
 
 ## Image design and release integrity
 

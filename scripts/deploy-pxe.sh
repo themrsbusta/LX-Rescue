@@ -77,6 +77,14 @@ grep -Fq 'initrd ${base}/initramfs.cpio.gz' "$RUNTIME_TMP/boot.ipxe"
 install -m 0644 "$RUNTIME_TMP/boot.ipxe" "$TFTP_ROOT/boot.ipxe"
 install -m 0644 "$RUNTIME_TMP/boot.ipxe" "$WEB_ROOT/boot.ipxe"
 
+# The LAN DHCP server may still advertise a versioned boot.ipxe URL from an
+# earlier deployment. Keep those paths as global compatibility aliases to the
+# current version so a stale DHCP filename cannot boot an obsolete initramfs.
+for compatibility_boot in /srv/lx-rescue/www/lx-rescue/*/boot.ipxe; do
+	[[ -f "$compatibility_boot" ]] || continue
+	install -m 0644 "$RUNTIME_TMP/boot.ipxe" "$compatibility_boot"
+done
+
 install -m 0755 "$ROOT/scripts/lx-rescue-hostkey.py" /usr/local/libexec/lx-rescue-hostkey.py
 install -m 0644 "$ROOT/private/pki/server.crt" /etc/lx-rescue/pki/server.crt
 install -m 0640 "$ROOT/private/pki/server.key" /etc/lx-rescue/pki/server.key

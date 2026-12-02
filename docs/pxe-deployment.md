@@ -18,7 +18,7 @@ sudo LX_RESCUE_INTERFACE=enp1s0 ./scripts/deploy-pxe.sh
 
 The script obtains the current IPv4 address and subnet from that interface, renders the PXE and dnsmasq configuration, and validates the dnsmasq and systemd configuration before activating the LX-Rescue units. The default image port is TCP `8088`; the default discovery port is TCP `8445`. Override them with `LX_RESCUE_HTTP_PORT` and `LX_RESCUE_HOSTKEY_PORT` if needed.
 
-To activate another release, set `LX_RESCUE_VERSION` to its version before running the deployment script. Versioned image directories are retained on the server so a deployment can be switched without overwriting earlier artifacts.
+To activate another release, set `LX_RESCUE_VERSION` to its version before running the deployment script. Versioned kernel and initramfs files are retained on the server. The deployer refreshes `boot.ipxe` in every existing version directory to point to the active release; this keeps clients working when the LAN DHCP server still advertises a hard-coded URL from an earlier deployment. It does not modify the DHCP service.
 
 The installer creates a private TLS CA/server identity and a random root password if those files do not already exist. The private files are stored under the deployment tree's ignored `private/` directory. `private/ssh-root-password` is mode `0600`. Retrieve that password through a local secure channel; it is not printed by the script or included in the public repository. The CA certificate is copied into the server's protected config and into the personalized initramfs; the CA and password hash are not in the public base image.
 
@@ -55,6 +55,6 @@ The v0.1.2 initramfs carries every Ethernet driver module in the matching signed
 
 ## Physical acceptance
 
-The v0.1.1 physical boot report showed no Ethernet interface. Do not treat earlier virtual adapter runs as acceptance of v0.1.2. The release remains pending until the physical target boots this version, receives DHCP, and accepts the deployment-specific SSH login. If it still has no interface, capture the console lines beginning `LX-Rescue PCI network device` and `LX-Rescue USB device`; those include the hardware IDs and matched driver state needed to address a real kernel coverage or firmware gap.
+The owner's no-interface photo was later matched to HTTP logs showing that the physical client downloaded the v0.1.0 boot script, kernel, and initramfs from a stale DHCP boot URL. Deployment now updates the old versioned boot-script paths to chain to the active image; it leaves the DHCP service unchanged. Physical acceptance remains pending until the target boots v0.1.2, receives DHCP, and accepts the deployment-specific SSH login. If no interface appears, capture the console lines beginning `LX-Rescue PCI network device` and `LX-Rescue USB device`; those include the hardware IDs and driver binding needed to identify a remaining kernel or firmware gap.
 
 The public release image has a locked root account. The server deployment script personalizes the initramfs with its private password hash and CA; it does not expose either in Git or release assets.

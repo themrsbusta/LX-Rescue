@@ -1,8 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Updated every served versioned `boot.ipxe` path during deployment to the active image, so an existing DHCP server with an old hard-coded boot URL cannot silently start an obsolete initramfs. The DHCP service itself remains untouched.
+
 ## 0.1.2 — Generic network-driver fallback
 
-- Addressed the physical 0.1.1 boot failure where no Ethernet interface appeared even though the complete Ethernet module set was present in the initramfs.
+- Added a full network-module fallback for no-interface boots. Later HTTP logs showed the photographed physical boot had actually downloaded v0.1.0, so v0.1.2 hardware acceptance remains pending.
 - Kept device-alias matching as the first startup path, then added a fallback that attempts every Ethernet, network-bus, and virtual-NIC module included from the matching Alpine kernel tree when no interface appears.
 - Added boot diagnostics for PCI Ethernet-class devices and enumerated USB devices if the full driver pass still finds no interface.
 - Retained all 242 Ethernet modules, 28 USB/PC Card bus-support modules, two virtual-network transports, their dependencies, and the 101 referenced firmware files.
