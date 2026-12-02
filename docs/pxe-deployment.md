@@ -45,6 +45,8 @@ sftp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@CLIENT_IP
 
 The default deployment password is the shared public value `123`. The SSH host key is created in RAM and changes after each reboot, so host fingerprint verification is not mandatory. The project is intended for trusted local networks. The HTTPS callback only reports the booted client's address, MAC, hostname, and SSH fingerprint; it never authorizes SSH and cannot block it.
 
+For a model-side workflow to identify the booted PC and assign it a stable hardware label, see [Model client identification](model-client-identification.md).
+
 ## DHCP and service preservation
 
 dnsmasq runs with `port=0` and `dhcp-range=<selected-subnet>,proxy`. It listens only on the chosen client-LAN interface for PXE proxy traffic and does not run a DNS resolver or allocate addresses. Check that no other PXE proxy already occupies that interface. If the dnsmasq syntax check or service start fails, the existing DHCP server remains the lease authority; inspect only the named LX-Rescue units and resolve the port/interface conflict before retrying.

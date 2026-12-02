@@ -68,6 +68,8 @@ Any external operator or agent can use ordinary SSH commands and SFTP. Tools can
 
 The discovery callback reports the booted client's IP, MAC, hostname, and SSH public-key fingerprint to the configured server over HTTPS after SSH is ready. It neither enrolls a client identity nor authorizes an SSH session.
 
+Models operating LX-Rescue should follow the [client identification and labeling procedure](docs/model-client-identification.md): discover the newly booted PXE client, record its current DHCP address, connect over SSH, read its CPU model and PXE NIC MAC, and derive the hardware label.
+
 ## Source and reproduction
 
 The source tree is browsable in this repository. It includes the initramfs scripts, matching kernel configuration, Ethernet driver inventory, PXE and dnsmasq templates, service units, assembly/deployment scripts, tests, and license inventory. The corresponding GPL and LGPL source inputs, Alpine recipes, patches, configurations, and iPXE source are in the [`LX-Rescue-0.2.0-GPL-sources.tar.gz`](https://github.com/themrsbusta/LX-Rescue/releases/download/v0.2.0/LX-Rescue-0.2.0-GPL-sources.tar.gz) asset next to the binary. Verify it with `LX-Rescue-0.2.0-GPL-sources.SHA256SUMS`; the archive also contains an internal `SHA256SUMS` for its source files. The kernel and Alpine packages are pinned to verified prebuilt inputs; assembling the rescue image does not compile the kernel or userspace components.
