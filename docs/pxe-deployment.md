@@ -1,4 +1,4 @@
-# PXE deployment
+# PXE deployment (v0.1.1)
 
 The deployer starts three LX-Rescue services on one explicitly selected client-LAN interface:
 
@@ -17,6 +17,8 @@ sudo LX_RESCUE_INTERFACE=enp1s0 ./scripts/deploy-pxe.sh
 ```
 
 The script obtains the current IPv4 address and subnet from that interface, renders the PXE and dnsmasq configuration, and validates the dnsmasq and systemd configuration before activating the LX-Rescue units. The default image port is TCP `8088`; the default discovery port is TCP `8445`. Override them with `LX_RESCUE_HTTP_PORT` and `LX_RESCUE_HOSTKEY_PORT` if needed.
+
+To activate another release, set `LX_RESCUE_VERSION` to its version before running the deployment script. Versioned image directories are retained on the server so a deployment can be switched without overwriting earlier artifacts.
 
 The installer creates a private TLS CA/server identity and a random root password if those files do not already exist. The private files are stored under the deployment tree's ignored `private/` directory. `private/ssh-root-password` is mode `0600`. Retrieve that password through a local secure channel; it is not printed by the script or included in the public repository. The CA certificate is copied into the server's protected config and into the personalized initramfs; the CA and password hash are not in the public base image.
 
@@ -47,10 +49,14 @@ dnsmasq runs with `port=0` and `dhcp-range=<selected-subnet>,proxy`. It listens 
 
 The deployer does not edit the DHCP server's config or restart the server's unrelated services. It does not modify camera services. Local-disk automount and automatic disk writes are not enabled.
 
+## Network driver coverage
+
+The v0.1.1 initramfs carries every Ethernet driver module in the matching signed Alpine kernel module tree, along with the USB and PC Card bus modules needed to enumerate network adapters, virtual-network transports, module dependencies, and referenced firmware. It checks the module ABI against the prebuilt kernel before packaging, then gzip-compresses modules using the matching kernel's configured decompressor to reduce RAM use. Storage and filesystem modules are not included. The tested QEMU adapters cover PCnet, e1000, e1000e, igb, RTL8139, NE2000 PCI, virtio-net, VMware vmxnet3, and USB CDC Ethernet.
+
 ## Tests
 
-- `python3 scripts/test-qemu-pcnet-smoke.py` tests the prebuilt PCnet driver and automatic DHCP at 256 MiB.
-- `python3 scripts/test-libvirt-pcnet-integration.py` tests root/password SSH before and after discovery, remote commands, an uploaded static utility, and bidirectional transfer on an isolated libvirt network.
-- `sudo python3 scripts/test-qemu.py --nic pcnet` exercises the broader isolated BIOS/UEFI PXE and storage matrix. It requires QEMU, dnsmasq, iPXE/OVMF firmware, libvirt or TAP support, and local test credentials. Create those without activating PXE services by running `sudo ./scripts/generate-credentials.py private/ssh-root-password` and `sudo ./scripts/create-pxe-pki.sh` first.
+- `python3 scripts/test-qemu-network-matrix.py` checks the nine adapters above at 256 MiB, including automatic module selection, DHCP, root/password SSH commands, and the absence of storage mounts.
+- `python3 scripts/test-qemu-pcnet-smoke.py` is a quick PCnet DHCP smoke test.
+- `sudo python3 scripts/test-qemu.py --nic pcnet` exercises the isolated BIOS/UEFI PXE chain, discovery, SSH/SFTP, external tool transfer/execution, no-storage-module scope, and reboot-to-PXE. It requires QEMU, dnsmasq, iPXE/OVMF firmware, and local test credentials. Create local credentials without activating PXE services by running `sudo ./scripts/generate-credentials.py private/ssh-root-password` and `sudo ./scripts/create-pxe-pki.sh` first.
 
 The public release image has a locked root account. The test scripts create temporary test credentials and do not use the deployment password from the server.

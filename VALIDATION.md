@@ -1,37 +1,40 @@
-# Validation report for v0.1.0
+# Validation report for v0.1.1
 
-The release reuses the prebuilt Alpine kernel/initramfs already tested during development. No kernel, userspace component, or third-party binary was compiled for publication. The public base initramfs was changed only to lock the root password and clear the deployment CA slot; deployment inserts a server-specific password hash and CA before serving the image.
+The image reuses the signature-verified Alpine Linux 3.24.4 x86_64 kernel and prebuilt userspace. No kernel or third-party component was compiled. The kernel is `6.18.60-0-lts`; its SHA-256 is `4b7fd8c62d98e10fec5cad572a2e5e4446ab8c83db06015521824556514581fc`. The final locked initramfs is 32,007,257 bytes (30.5 MiB), below the 64 MiB target.
+
+All 242 Ethernet modules in the matching Alpine module tree, 28 USB/PC Card bus modules, two virtual-network transports, their dependency closure, and 101 referenced firmware files are included. All 305 selected modules match the kernel ABI and are gzip-compressed using the decompressor already enabled in the signed kernel configuration. This reduced the unpacked initramfs from about 87 MB to about 41 MB and resolved the 256 MiB UEFI memory failure found during validation.
 
 ## Functional tests
 
 | Test | Environment | Result |
 |---|---|---|
-| Legacy BIOS PXE boot and second-stage iPXE handoff | QEMU, 256 MiB, no local disk | PASS |
-| UEFI HTTP Boot through iPXE | QEMU, 256 MiB | PASS |
-| AMD PCnet PCI `1022:2000` driver binding and DHCP | QEMU and external VMware client | PASS |
-| PCnet smoke boot using the sanitized public base image | QEMU user network, 256 MiB | PASS during publication |
-| Root/password SSH independent of callback, callback reporting, SFTP both directions, and RAM tool execution | libvirt PCnet integration, 256 MiB | PASS during publication using the release personalization script |
-| Unknown-client DHCP boot with no MAC preregistration or reservation | Isolated QEMU PXE network | PASS |
-| Automatic HTTPS discovery callback | QEMU and external VMware client | PASS; the callback reports the booted client and does not gate SSH |
-| Root/password SSH, remote root command, and administrative shell | External VMware client | PASS |
-| Bidirectional SFTP transfer | External VMware client | PASS |
-| External static executable and transferred script | External VMware client | PASS |
-| Dynamic executables with compatible/transferred libraries | QEMU | PASS |
-| Reboot through PXE and restoration of DHCP/SSH | QEMU | PASS |
-| SATA/AHCI, NVMe, and USB mass-storage enumeration | QEMU | PASS; devices were not mounted automatically |
-| Explicit read-only storage access | QEMU | PASS |
-| Filesystem module availability for ext2/3/4, FAT, exFAT, and NTFS3 | QEMU | PASS |
-| Physical hardware boot | Physical computer | PENDING |
+| Automatic module selection, DHCP, root/password SSH command, and no disk mount | QEMU, 256 MiB, PCnet | PASS (`pcnet32`) |
+| Same network and SSH checks | QEMU, 256 MiB, e1000 | PASS |
+| Same network and SSH checks | QEMU, 256 MiB, e1000e | PASS |
+| Same network and SSH checks | QEMU, 256 MiB, igb | PASS |
+| Same network and SSH checks | QEMU, 256 MiB, RTL8139 | PASS (`8139cp`) |
+| Same network and SSH checks | QEMU, 256 MiB, NE2000 PCI | PASS |
+| Same network and SSH checks | QEMU, 256 MiB, virtio-net PCI | PASS (`virtio_net` via `virtio_pci`) |
+| Same network and SSH checks | QEMU, 256 MiB, VMware vmxnet3 | PASS |
+| USB enumeration, automatic driver selection, DHCP, root/password SSH | QEMU, 256 MiB, USB CDC Ethernet | PASS (`cdc_ether`) |
+| Unknown-client BIOS PXE, dynamic DHCP with no registration/reservation, boot script and kernel URLs | Isolated QEMU network, 256 MiB, e1000 | PASS |
+| Root/password SSH and discovery callback that does not gate SSH | Isolated QEMU network, 256 MiB | PASS |
+| Root administrative command, SFTP upload/download, static tool, dynamic musl and glibc tools, transferred script | Isolated QEMU network, 256 MiB | PASS |
+| Reboot to PXE, restored DHCP/SSH, second discovery, temporary-file loss | Isolated QEMU network, 256 MiB | PASS |
+| UEFI HTTP Boot through iPXE 2.0.0 and root/password SSH | QEMU OVMF, 256 MiB | PASS |
+| Storage/filesystem module scope and automatic mounting | QEMU, no local disk | PASS; storage and filesystem modules are absent |
+| External VMware BIOS PXE with the new v0.1.1 deployment | Operator test | PENDING |
 
-The external VMware test was a virtual client, not a physical-hardware test. The source tree's test scripts cover PCnet DHCP, SSH independent of discovery, SFTP, transferred tools, PXE boot, and storage behavior.
+The nine-adapter network matrix completed against the compressed-module initramfs. A separate full PXE integration run completed BIOS, UEFI, DHCP, SSH, file transfer, external-tool execution, and reboot validation.
 
-## Publication checks
+One QEMU-only PCnet PXE-ROM run did not complete the large kernel HTTP transfer: its packet capture showed a persistent TCP retransmission on the distribution's emulated PCnet iPXE ROM. The full PXE chain passed with the e1000 ROM, and the PCnet Linux driver passed DHCP and SSH in the 256 MiB network matrix. The VMware client's PCnet PXE flow remains for the operator to validate against the deployed service.
 
-- Confirmed the staged kernel is an x86_64 `bzImage` and verified the initramfs gzip stream.
-- Parsed the newc initramfs and confirmed the public root account is locked, the CA slot is empty, and no private-key material is present.
-- Verified the Alpine netboot and mini-rootfs GPG signatures with the pinned release key and verified the iPXE source/binary SHA-256 manifest.
-- Retained the exact package/file checksums and added a release checksum manifest.
-- Ran a publication-tree scan for deployment credentials, private keys, temporary build trees, known host/client addresses, and interface-specific values.
-- Physical hardware validation remains outstanding.
+## Integrity and packaging checks
 
-The operational PXE service configuration was not changed as part of publication. Client screenshots, MAC addresses, private credentials, and host-specific reports were not included in the public tree.
+- Verified the Alpine netboot and mini-rootfs signatures against the pinned Alpine release-key fingerprint and checked all package hashes.
+- Checked every selected module's `vermagic` against `6.18.60-0-lts`; the assembly also verified PCnet, vmxnet3, and virtio PCI aliases.
+- Mapped all 101 firmware files to their exact entries in the matching `WHENCE` inventory and retained their applicable license texts.
+- Confirmed the public root password is locked, the deployment CA slot is empty, and the base initramfs contains no private keys.
+- Preserved the v0.1.0 binary and corresponding-source assets; v0.1.1 uses separate versioned artifacts and checksum manifests.
+
+No client hardware, local storage, or filesystem modification was used during the isolated tests. Physical/VMware validation is still outstanding.

@@ -6,52 +6,66 @@ echo "LX-Rescue Alpine x86_64 starting in RAM" >/dev/console
 /sbin/mdev -s
 echo /sbin/mdev >/proc/sys/kernel/hotplug
 
-dhcp_started=0
-
 start_dhcp() {
     interface=$1
-    mac=$(/bin/cat "/sys/class/net/$interface/address" | /usr/bin/tr '[:upper:]' '[:lower:]')
+    case "$interface" in ''|*[!A-Za-z0-9_.-]*) return 1 ;; esac
+    mac=$(/bin/cat "/sys/class/net/$interface/address" 2>/dev/null | /usr/bin/tr '[:upper:]' '[:lower:]')
+    case "$mac" in
+        ??":"??":"??":"??":"??":"??) ;;
+        *) return 1 ;;
+    esac
+
+    pid_file="/run/udhcpc-$interface.pid"
+    if [ -s "$pid_file" ]; then
+        pid=$(/bin/cat "$pid_file")
+        if /bin/kill -0 "$pid" 2>/dev/null; then
+            return 0
+        fi
+        /bin/rm -f "$pid_file"
+    fi
+
     mac_compact=$(printf '%s' "$mac" | /usr/bin/tr -d ':')
     client_hostname="lx-rescue-$mac_compact"
-    /bin/hostname "$client_hostname"
-    /sbin/udhcpc -i "$interface" -p /run/udhcpc.pid -s /etc/udhcpc/lx-rescue.script -b -x "hostname:$client_hostname" >/dev/console 2>&1 &
-    echo "LX-Rescue DHCP requested on $interface as $client_hostname" >/dev/console
-    dhcp_started=1
+    if [ ! -s /run/lx-rescue-hostname ]; then
+        /bin/hostname "$client_hostname"
+        printf '%s\n' "$client_hostname" >/run/lx-rescue-hostname
+    fi
+    /sbin/ip link set dev "$interface" up 2>/dev/null || return 1
+    /sbin/udhcpc -i "$interface" -p "$pid_file" -s /etc/udhcpc/lx-rescue.script -b \
+        -x "hostname:$client_hostname" >/dev/console 2>&1 &
+    echo "LX-Rescue DHCP requested on $interface ($mac)" >/dev/console
+    return 0
 }
 
-# Load the curated Alpine NIC modules before network discovery. This includes
-# legacy AMD PCnet (PCI 1022:2000), VMware vmxnet3 and virtio_net; modprobe
-# resolves and loads each module's signed-release dependency closure.
+scan_interfaces() {
+    interface_count=0
+    for net_path in /sys/class/net/*; do
+        [ -e "$net_path/device" ] || continue
+        interface=${net_path##*/}
+        [ "$interface" = lo ] && continue
+        if start_dhcp "$interface"; then
+            interface_count=$((interface_count + 1))
+        fi
+    done
+}
+
+# Load non-network requirements explicitly. Ethernet drivers are selected from
+# the complete matching kernel module tree and loaded by their device modalias.
 while IFS= read -r module; do
     case "$module" in ''|\#*) continue ;; esac
     /sbin/modprobe "$module" >/dev/null 2>&1 || echo "Module unavailable: $module" >/dev/console
-    if [ "$dhcp_started" -eq 0 ]; then
-        for net_path in /sys/class/net/*; do
-            [ -e "$net_path/device" ] || continue
-            interface=$(basename "$net_path")
-            [ "$interface" = lo ] && continue
-            /sbin/ip link set dev "$interface" up 2>/dev/null || continue
-            start_dhcp "$interface"
-            break
-        done
-    fi
 done </etc/lx-rescue/modules
 
-if [ "$dhcp_started" -eq 0 ]; then
-    attempt=0
-    while [ "$attempt" -lt 30 ]; do
-        for net_path in /sys/class/net/*; do
-            [ -e "$net_path/device" ] || continue
-            interface=$(basename "$net_path")
-            [ "$interface" = lo ] && continue
-            /sbin/ip link set dev "$interface" up 2>/dev/null || continue
-            start_dhcp "$interface"
-            break
-        done
-        [ "$dhcp_started" -eq 1 ] && break
-        attempt=$((attempt + 1))
-        /bin/sleep 1
-    done
-fi
+/usr/sbin/lx-rescue-load-network-drivers
 
-[ "$dhcp_started" -eq 1 ] || echo "LX-Rescue: no supported Ethernet interface found" >/dev/console
+# Configure every detected Ethernet interface. DHCP clients have per-interface
+# state; a NIC without a lease cannot prevent another NIC from becoming usable.
+attempt=0
+while [ "$attempt" -lt 5 ]; do
+    scan_interfaces
+    [ "$interface_count" -gt 0 ] && [ "$attempt" -ge 1 ] && break
+    attempt=$((attempt + 1))
+    /bin/sleep 1
+done
+
+[ "$interface_count" -gt 0 ] || echo "LX-Rescue: no Ethernet interface matched an available kernel driver" >/dev/console

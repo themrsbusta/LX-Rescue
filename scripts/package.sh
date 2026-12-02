@@ -2,9 +2,11 @@
 set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-VERSION=0.1.0
+VERSION=${LX_RESCUE_VERSION:-0.1.1}
 DIST="$ROOT/dist"
 ARCHIVE="$DIST/LX-Rescue-$VERSION-x86_64.tar.gz"
+CHECKSUMS="$DIST/LX-Rescue-$VERSION.SHA256SUMS"
+COMPONENT_CHECKSUMS="$ROOT/checksums/RELEASE-COMPONENTS-$VERSION.sha256"
 
 python3 "$ROOT/scripts/audit-publication.py"
 file "$ROOT/artifacts/bzImage" | grep -Fq 'bzImage'
@@ -18,7 +20,7 @@ mkdir -p "$ROOT/checksums" "$DIST"
 	artifacts/initramfs.cpio.gz \
 	vendor/ipxe/2.0.0/bin/snponly.efi \
 	vendor/ipxe/2.0.0/bin/undionly.kpxe \
-	> checksums/RELEASE-COMPONENTS.sha256)
+	> "$COMPONENT_CHECKSUMS")
 
 temporary="$ARCHIVE.tmp"
 rm -f "$temporary"
@@ -36,7 +38,7 @@ if tar -tzf "$ARCHIVE" | grep -Eq '(^|/)private(/|$)|(^|/)build\.tempd(/|$)|\.te
 	echo "Temporary build data or downloaded Alpine cache entered the package." >&2
 	exit 1
 fi
-(cd "$DIST" && sha256sum "$(basename "$ARCHIVE")" > SHA256SUMS.txt)
+(cd "$DIST" && sha256sum "$(basename "$ARCHIVE")" > "$(basename "$CHECKSUMS")")
 
 python3 - "$ARCHIVE" <<'PY'
 import sys
@@ -46,5 +48,5 @@ archive = Path(sys.argv[1])
 with tarfile.open(archive, "r:gz") as stream:
     unpacked = sum(member.size for member in stream.getmembers() if member.isfile())
 print(f"Release archive: {archive.stat().st_size} compressed bytes; {unpacked} file-content bytes uncompressed.")
-print(f"SHA-256 file: {archive.parent / 'SHA256SUMS.txt'}")
+print(f"SHA-256 file: {archive.parent / archive.name.replace('-x86_64.tar.gz', '.SHA256SUMS')}")
 PY

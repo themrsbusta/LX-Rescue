@@ -16,23 +16,27 @@ mask_to_prefix() {
     }'
 }
 
+case "$interface" in ''|*[!A-Za-z0-9_.-]*) exit 1 ;; esac
+
 kernel_arg() {
     /bin/grep -o "$1=[^ ]*" /proc/cmdline | /usr/bin/cut -d= -f2 | /usr/bin/head -n 1
 }
 
 start_discovery_agent() {
-    if [ -s /run/lx-rescue-discovery.pid ]; then
-        pid=$(/bin/cat /run/lx-rescue-discovery.pid)
+    discovery_pid_file="/run/lx-rescue-discovery-$interface.pid"
+    if [ -s "$discovery_pid_file" ]; then
+        pid=$(/bin/cat "$discovery_pid_file")
         /bin/kill -0 "$pid" 2>/dev/null && return 0
-        /bin/rm -f /run/lx-rescue-discovery.pid
+        /bin/rm -f "$discovery_pid_file"
     fi
 
     server=$(kernel_arg lxrescue.server)
     port=$(kernel_arg lxrescue.port)
     [ -n "$port" ] || port=8445
     # Missing or invalid callback settings must not block boot-time SSH.
-    /usr/sbin/lx-rescue-discovery-agent "$server" "$port" "$interface" >/run/lx-rescue-discovery.log 2>&1 &
-    printf '%s\n' "$!" >/run/lx-rescue-discovery.pid
+    /usr/sbin/lx-rescue-discovery-agent "$server" "$port" "$interface" \
+        >"/run/lx-rescue-discovery-$interface.log" 2>&1 &
+    printf '%s\n' "$!" >"$discovery_pid_file"
     return 0
 }
 
@@ -47,7 +51,12 @@ case "$1" in
         /sbin/ip addr add "$ip/$prefix" dev "$interface"
         /sbin/ip link set dev "$interface" up
         gateway=$(printf '%s\n' "$router" | /usr/bin/awk '{print $1}')
-        [ -z "$gateway" ] || /sbin/ip route replace default via "$gateway" dev "$interface"
+        if [ -n "$gateway" ]; then
+            ifindex=$(/bin/cat "/sys/class/net/$interface/ifindex" 2>/dev/null)
+            case "$ifindex" in ''|*[!0-9]*) ifindex=0 ;; esac
+            metric=$((100 + ifindex))
+            /sbin/ip route replace default via "$gateway" dev "$interface" metric "$metric"
+        fi
         printf '%s\n' "$dns" | /usr/bin/awk '{ for (i = 1; i <= NF; i++) print "nameserver " $i }' >/run/resolv.conf
         /bin/ln -snf /run/resolv.conf /etc/resolv.conf
         printf 'LX-Rescue DHCP lease: %s on %s (%s)\n' "$ip" "$interface" "$(/bin/cat /sys/class/net/"$interface"/address)" >/dev/console

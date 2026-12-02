@@ -10,7 +10,7 @@
 
 ## Kernel and initramfs
 
-The image uses Alpine Linux 3.24.4 x86_64 prebuilt components. The kernel is `6.18.60-0-lts`; its selected modules come from the matching signed Alpine netboot modloop. `configs/alpine-kernel.config` records the kernel configuration and `configs/alpine-modules.txt` defines the module closure copied into the initramfs. The module selector verifies each module's `vermagic` against the kernel release before packaging it.
+The image uses Alpine Linux 3.24.4 x86_64 prebuilt components. The kernel is `6.18.60-0-lts`; its modules and firmware come from the matching signature-verified Alpine netboot modloop. The network-only initramfs includes all 242 Ethernet modules in that tree, 28 USB/PC Card network-bus support modules, two virtual-network transports, their dependency closure, and every firmware file declared by those selected modules. `configs/alpine-kernel.config` records the exact prebuilt kernel configuration and `configs/alpine-modules.txt` adds the required `af_packet` protocol module. The selector checks each module's `vermagic` against the kernel release before packaging it.
 
 The userspace contains BusyBox, musl, Dropbear, OpenSSH's SFTP server, curl, kmod, and the libraries needed by those services. Alpine's package manager and its cache are removed from the final runtime image. The root account in the public release image is locked. Deployment creates a per-server password and TLS identity, then inserts only a password hash and the public CA certificate into the image copy served to PXE clients.
 
@@ -18,9 +18,9 @@ The initramfs mounts `/dev`, `/proc`, `/sys`, `/dev/pts`, `/run`, and `/tmp`. `/
 
 ## Network initialization
 
-The init script loads the curated network module list and starts DHCP on the first usable Ethernet interface. `udhcpc` configures the assigned IPv4 address, routes, and resolver. The client hostname is derived from its network interface MAC address. No client Internet access is required for boot or SSH.
+At boot, the init script loads `af_packet`, then scans all PCI, USB, and PC Card device modaliases against the included network aliases. It repeats the scan to let newly started USB host controllers enumerate USB Ethernet adapters. Aliasless legacy network modules are loaded as compatibility fallbacks. DHCP starts independently on every detected Ethernet interface; a lease on one adapter does not block the others. `udhcpc` configures each interface's IPv4 address and route, and updates the resolver. The client hostname is derived from its MAC address. Boot and SSH need no client Internet access.
 
-The selected modules include common Intel, Realtek, Broadcom, VMware, virtio, and AMD PCnet drivers. The PCnet driver supports PCI ID `1022:2000`. Filesystem modules include ext2/3/4, vfat, exFAT, and NTFS3. See `configs/alpine-modules.txt` for the exact list.
+The selected driver tree covers the Ethernet drivers shipped with the pinned Alpine kernel, including Intel, Realtek, Broadcom, VMware, virtio, AMD PCnet, USB Ethernet, and PC Card Ethernet. The PCnet driver supports PCI ID `1022:2000`. The exact path, module name, alias count, auto-load method, and ABI vermagic for each driver are listed in `licenses/alpine-network-driver-inventory.tsv`. Storage and filesystem modules are intentionally absent; tools uploaded over SSH can add later hardware support on demand.
 
 ## SSH and SFTP lifecycle
 

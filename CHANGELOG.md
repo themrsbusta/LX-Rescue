@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.1 — Network access gateway
+
+- Expanded the initramfs to include all 242 Ethernet modules shipped in the exact matching Alpine `6.18.60-0-lts` module tree, plus 28 USB/PC Card bus modules, two virtual-network transports, their dependency closure, and 101 required firmware files.
+- Added automatic bus-modalias matching, aliasless compatibility fallbacks, and repeated device scans so USB Ethernet adapters can enumerate before driver matching.
+- Added explicit `af_packet` loading, required by BusyBox `udhcpc` to exchange Ethernet DHCP frames.
+- Gzip-compressed the prebuilt modules with the kernel's enabled module decompressor; the smaller RAM footprint allows BIOS and UEFI boots with 256 MiB.
+- Configured DHCP independently on every detected Ethernet interface and made callback failures non-blocking for root/password SSH.
+- Kept the image focused on remote access: no storage or filesystem drivers, automatic disk mounting, or disk writes are included.
+- Reused the signature-verified Alpine prebuilt kernel and packages; no kernel or component recompilation was performed.
+- Added 256 MiB QEMU network-adapter coverage and refreshed PXE deployment templates and component/license inventories.
+- Preserved the v0.1.0 release assets and tag.
+
 ## 0.1.0 — Initial public release
 
 - Added an x86_64 PXE-bootable, RAM-only Alpine Linux rescue environment.

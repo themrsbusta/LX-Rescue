@@ -2,12 +2,12 @@
   "schema_version": 1,
   "description": "External source archives used by the exact pinned Alpine aports recipes. SHA-512 values are read from each included APKBUILD and verified before packaging.",
   "release": {
-    "tag": "v0.1.0",
-    "version": "0.1.0",
-    "binary_asset": "LX-Rescue-0.1.0-x86_64.tar.gz",
-    "binary_sha256": "49371d5a8e01e4862ec91257d7eb259c245e6fc790140840d0bb3a26efedad91",
-    "source_asset": "LX-Rescue-0.1.0-GPL-sources.tar.gz",
-    "source_checksums": "LX-Rescue-0.1.0-GPL-sources.SHA256SUMS"
+    "tag": "v0.1.1",
+    "version": "0.1.1",
+    "binary_asset": "LX-Rescue-0.1.1-x86_64.tar.gz",
+    "binary_sha256": "cbce26213b63477a7c726bd674bc08130a98a8b1df4b0af30673097ebda057d1",
+    "source_asset": "LX-Rescue-0.1.1-GPL-sources.tar.gz",
+    "source_checksums": "LX-Rescue-0.1.1-GPL-sources.SHA256SUMS"
   },
   "recipes_root": "licenses/corresponding/alpine-aports/main",
   "required_packages": [
@@ -26,20 +26,80 @@
     "zstd"
   ],
   "remote_sources": [
-    {"package": "alpine-baselayout", "name": "protocols-6.4", "url": "https://salsa.debian.org/md/netbase/-/raw/v6.4/etc/protocols"},
-    {"package": "alpine-baselayout", "name": "services-6.4", "url": "https://salsa.debian.org/md/netbase/-/raw/v6.4/etc/services"},
-    {"package": "apk-tools", "name": "apk-tools-v3.0.9.tar.gz", "url": "https://gitlab.alpinelinux.org/alpine/apk-tools/-/archive/v3.0.9/apk-tools-v3.0.9.tar.gz"},
-    {"package": "busybox", "name": "busybox-1.37.0.tar.bz2", "url": "https://busybox.net/downloads/busybox-1.37.0.tar.bz2"},
-    {"package": "dropbear", "name": "dropbear-2026.91.tar.bz2", "url": "https://matt.ucc.asn.au/dropbear/releases/dropbear-2026.91.tar.bz2"},
-    {"package": "kmod", "name": "kmod-34.2.tar.xz", "url": "https://kernel.org/pub/linux/utils/kernel/kmod/kmod-34.2.tar.xz"},
-    {"package": "libidn2", "name": "libidn2-2.3.8.tar.gz", "url": "https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz"},
-    {"package": "libunistring", "name": "libunistring-1.4.2.tar.xz", "url": "https://ftp.gnu.org/gnu/libunistring/libunistring-1.4.2.tar.xz"},
-    {"package": "linux-lts", "name": "linux-6.18.tar.xz", "url": "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.tar.xz"},
-    {"package": "linux-lts", "name": "patch-6.18.60.patch.xz", "url": "https://cdn.kernel.org/pub/linux/kernel/v6.x/patch-6.18.60.xz"},
-    {"package": "musl", "name": "musl-1.2.6.tar.gz", "url": "https://musl.libc.org/releases/musl-1.2.6.tar.gz"},
-    {"package": "musl-obstack", "name": "musl-obstack-1.2.3.tar.gz", "url": "https://github.com/void-linux/musl-obstack/archive/v1.2.3.tar.gz"},
-    {"package": "pax-utils", "name": "pax-utils-1.3.9.tar.xz", "url": "https://dev.gentoo.org/~sam/distfiles/app-misc/pax-utils/pax-utils-1.3.9.tar.xz"},
-    {"package": "xz", "name": "xz-5.8.4.tar.gz", "url": "https://github.com/tukaani-project/xz/archive/refs/tags/v5.8.4/xz-5.8.4.tar.gz"},
-    {"package": "zstd", "name": "zstd-1.6.0.tar.gz", "url": "https://github.com/facebook/zstd/archive/v1.6.0.tar.gz"}
+    {
+      "package": "alpine-baselayout",
+      "name": "protocols-6.4",
+      "url": "https://salsa.debian.org/md/netbase/-/raw/v6.4/etc/protocols"
+    },
+    {
+      "package": "alpine-baselayout",
+      "name": "services-6.4",
+      "url": "https://salsa.debian.org/md/netbase/-/raw/v6.4/etc/services"
+    },
+    {
+      "package": "apk-tools",
+      "name": "apk-tools-v3.0.9.tar.gz",
+      "url": "https://gitlab.alpinelinux.org/alpine/apk-tools/-/archive/v3.0.9/apk-tools-v3.0.9.tar.gz"
+    },
+    {
+      "package": "busybox",
+      "name": "busybox-1.37.0.tar.bz2",
+      "url": "https://busybox.net/downloads/busybox-1.37.0.tar.bz2"
+    },
+    {
+      "package": "dropbear",
+      "name": "dropbear-2026.91.tar.bz2",
+      "url": "https://matt.ucc.asn.au/dropbear/releases/dropbear-2026.91.tar.bz2"
+    },
+    {
+      "package": "kmod",
+      "name": "kmod-34.2.tar.xz",
+      "url": "https://kernel.org/pub/linux/utils/kernel/kmod/kmod-34.2.tar.xz"
+    },
+    {
+      "package": "libidn2",
+      "name": "libidn2-2.3.8.tar.gz",
+      "url": "https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz"
+    },
+    {
+      "package": "libunistring",
+      "name": "libunistring-1.4.2.tar.xz",
+      "url": "https://ftp.gnu.org/gnu/libunistring/libunistring-1.4.2.tar.xz"
+    },
+    {
+      "package": "linux-lts",
+      "name": "linux-6.18.tar.xz",
+      "url": "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.tar.xz"
+    },
+    {
+      "package": "linux-lts",
+      "name": "patch-6.18.60.patch.xz",
+      "url": "https://cdn.kernel.org/pub/linux/kernel/v6.x/patch-6.18.60.xz"
+    },
+    {
+      "package": "musl",
+      "name": "musl-1.2.6.tar.gz",
+      "url": "https://musl.libc.org/releases/musl-1.2.6.tar.gz"
+    },
+    {
+      "package": "musl-obstack",
+      "name": "musl-obstack-1.2.3.tar.gz",
+      "url": "https://github.com/void-linux/musl-obstack/archive/v1.2.3.tar.gz"
+    },
+    {
+      "package": "pax-utils",
+      "name": "pax-utils-1.3.9.tar.xz",
+      "url": "https://dev.gentoo.org/~sam/distfiles/app-misc/pax-utils/pax-utils-1.3.9.tar.xz"
+    },
+    {
+      "package": "xz",
+      "name": "xz-5.8.4.tar.gz",
+      "url": "https://github.com/tukaani-project/xz/archive/refs/tags/v5.8.4/xz-5.8.4.tar.gz"
+    },
+    {
+      "package": "zstd",
+      "name": "zstd-1.6.0.tar.gz",
+      "url": "https://github.com/facebook/zstd/archive/v1.6.0.tar.gz"
+    }
   ]
 }

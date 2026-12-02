@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PXE, SSH, volatile-storage and hardware smoke tests in QEMU."""
+"""PXE, DHCP, SSH, external-tool and Ethernet smoke tests in QEMU."""
 
 from __future__ import annotations
 
@@ -20,14 +20,18 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-KERNEL = ROOT / "artifacts" / "bzImage"
-INITRAMFS = ROOT / "artifacts" / "initramfs.cpio.gz"
+VERSION = os.environ.get("LX_RESCUE_VERSION", "0.1.1")
+ARTIFACTS = Path(os.environ.get("LX_RESCUE_ARTIFACT_DIR", ROOT / "artifacts"))
+BUILD_DIR = Path(os.environ.get("LX_RESCUE_BUILD_DIR", ROOT / "build.tempd"))
+KERNEL = ARTIFACTS / "bzImage"
+INITRAMFS = ARTIFACTS / "initramfs.cpio.gz"
 PASSWORD_FILE = Path(os.environ.get("LX_RESCUE_PASSWORD_FILE", ROOT / "private/ssh-root-password"))
 REPORT = ROOT / "reports" / "test-qemu.txt"
-ROOTFS_MARKER = ROOT / "build.tempd/alpine-rootfs-active"
+ROOTFS_MARKER = BUILD_DIR / "alpine-rootfs-active"
 HOSTKEY_SERVICE = ROOT / "scripts/lx-rescue-hostkey.py"
-HOST_CERT = ROOT / "private/pki/server.crt"
-HOST_KEY = ROOT / "private/pki/server.key"
+HOST_CERT = Path(os.environ.get("LX_RESCUE_TEST_HOST_CERT", ROOT / "private/pki/server.crt"))
+HOST_KEY = Path(os.environ.get("LX_RESCUE_TEST_HOST_KEY", ROOT / "private/pki/server.key"))
+CA_FILE = Path(os.environ.get("LX_RESCUE_TEST_CA_FILE", ROOT / "private/pki/ca.crt"))
 STATIC_APK = ROOT / "vendor/alpine/packages/busybox-static-1.37.0-r31.apk"
 TEST_MAC = "52:54:00:12:34:56"
 TEST_SERVER_IP = "10.253.254.1"
@@ -264,14 +268,15 @@ def build_pxe_tree(
         ("@HOST_IP@", TEST_SERVER_IP),
         ("@HTTP_PORT@", str(image_service_port)),
         ("@HOSTKEY_PORT@", str(key_service_port)),
+        ("@VERSION@", VERSION),
     ):
         boot_script = boot_script.replace(marker, value)
-    if "@HOST_" in boot_script or "@HTTP_" in boot_script:
+    if any(marker in boot_script for marker in ("@HOST_", "@HTTP_", "@VERSION@")):
         raise RuntimeError("The rendered test boot script still contains deployment placeholders")
     boot_script = boot_script.replace("console=tty0", f"console={console}")
     if reboot_type:
         boot_script = boot_script.replace("reboot=kbd", f"reboot={reboot_type}")
-    base = f"http://{TEST_SERVER_IP}:{image_service_port}/lx-rescue/0.1.0"
+    base = f"http://{TEST_SERVER_IP}:{image_service_port}/lx-rescue/{VERSION}"
     if (
         f"set base {base}" not in boot_script
         or f"lxrescue.server={TEST_SERVER_IP} lxrescue.port={key_service_port}" not in boot_script
@@ -288,7 +293,6 @@ def launch_qemu(
     key_service_port: int,
     image_service_port: int,
     uefi: bool = False,
-    storage: bool = False,
     reboot_type: str | None = None,
     nic: str = "e1000",
 ):
@@ -301,7 +305,7 @@ def launch_qemu(
     stderr_log = temp / f"{label}.qemu.log"
     args = [
         QEMU or "qemu-system-x86_64",
-        "-machine", "q35,accel=kvm:tcg" if (uefi or storage) else "pc,accel=kvm:tcg",
+        "-machine", "q35,accel=kvm:tcg" if uefi else "pc,accel=kvm:tcg",
         "-m", "256M", "-smp", "1", "-nodefaults", "-nographic", "-monitor", "none",
         "-netdev", f"tap,id=net0,ifname={TEST_TAP_IFACE},script=no,downscript=no",
         "-object", f"filter-dump,id=packetlog{label},netdev=net0,file={temp / (label + '.pcap')}",
@@ -316,17 +320,6 @@ def launch_qemu(
         args.extend([
             "-drive", f"if=pflash,format=raw,readonly=on,file={OVMF_CODE}",
             "-drive", f"if=pflash,format=raw,file={vars_copy}",
-        ])
-    if storage:
-        args.extend([
-            "-device", "ich9-ahci,id=ahci",
-            "-drive", f"file={temp / 'sata.img'},format=raw,if=none,id=sata",
-            "-device", "ide-hd,drive=sata,bus=ahci.0",
-            "-drive", f"file={temp / 'nvme.img'},format=raw,if=none,id=nvme0",
-            "-device", "nvme,drive=nvme0,serial=LXNVME0001",
-            "-device", "qemu-xhci,id=xhci",
-            "-drive", f"file={temp / 'usb.img'},format=raw,if=none,id=usb0",
-            "-device", "usb-storage,drive=usb0,bus=xhci.0",
         ])
     stderr = stderr_log.open("w", encoding="utf-8")
     serial = serial_log.open("a", encoding="utf-8")
@@ -491,7 +484,7 @@ def main() -> int:
     parser.add_argument(
         "--skip-reboot",
         action="store_true",
-        help="run the BIOS, UEFI and storage stages while explicitly marking reboot validation incomplete",
+        help="run BIOS, UEFI and external-tool checks while marking reboot validation incomplete",
     )
     parser.add_argument("--reboot-only", action="store_true", help="validate a BIOS PXE reboot and exit before other stages")
     parser.add_argument("--reboot-type", choices=("bios", "acpi", "kbd", "triple", "efi", "pci"), help="override the x86 kernel reboot mechanism in the test iPXE script")
@@ -503,7 +496,7 @@ def main() -> int:
     subprocess.run(["sha256sum", "-c", "SHA256SUMS"], cwd=ROOT / "vendor/ipxe/2.0.0", check=True)
     if not PASSWORD_FILE.is_file() or not ROOTFS_MARKER.is_file():
         raise SystemExit("Private SSH password file or assembled Alpine rootfs marker is missing")
-    for required in (*PXE_BIOS_ROMS.values(), *PXE_UEFI_ROMS.values(), UEFI_IPXE, OVMF_CODE, OVMF_VARS, STATIC_APK, HOSTKEY_SERVICE, HOST_CERT, HOST_KEY):
+    for required in (*PXE_BIOS_ROMS.values(), *PXE_UEFI_ROMS.values(), UEFI_IPXE, OVMF_CODE, OVMF_VARS, STATIC_APK, HOSTKEY_SERVICE, HOST_CERT, HOST_KEY, CA_FILE):
         if not required.is_file():
             raise SystemExit(f"Missing QEMU/prebuilt-component test asset: {required}")
 
@@ -514,7 +507,9 @@ def main() -> int:
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text("LX-Rescue QEMU validation\n", encoding="utf-8")
 
-    temp = Path(tempfile.mkdtemp(prefix="qemu-", suffix=".tempd", dir=ROOT / "tests"))
+    temp_parent = Path(os.environ.get("LX_RESCUE_TEST_TEMP_DIR", ROOT / "tests"))
+    temp_parent.mkdir(parents=True, exist_ok=True)
+    temp = Path(tempfile.mkdtemp(prefix="qemu-", suffix=".tempd", dir=temp_parent))
     process = None
     key_service = None
     service_log = None
@@ -545,10 +540,16 @@ def main() -> int:
 
         image_root = temp / "images"
         image_root.mkdir()
-        image_version_dir = image_root / "lx-rescue" / "0.1.0"
+        image_version_dir = image_root / "lx-rescue" / VERSION
         image_version_dir.mkdir(parents=True)
         shutil.copy2(KERNEL, image_version_dir / "bzImage")
-        shutil.copy2(INITRAMFS, image_version_dir / "initramfs.cpio.gz")
+        personalized_initramfs = temp / "initramfs-personalized.cpio.gz"
+        subprocess.run([
+            sys.executable, str(ROOT / "scripts/initramfs-image.py"), "personalize",
+            "--input", str(INITRAMFS), "--output", str(personalized_initramfs),
+            "--password-file", str(PASSWORD_FILE), "--ca-file", str(CA_FILE),
+        ], check=True)
+        shutil.copy2(personalized_initramfs, image_version_dir / "initramfs.cpio.gz")
         shutil.copy2(UEFI_IPXE, image_root / "snponly.efi")
         rendered_boot_dir = temp / "rendered-boot"
         build_pxe_tree(rendered_boot_dir, service_port, image_service_port, reboot_type=reboot_type)
@@ -576,7 +577,7 @@ def main() -> int:
         http_log_text = Path(temp / "image-service.log").read_text(encoding="utf-8", errors="replace")
         if 'GET /boot.ipxe HTTP/1.1" 200' not in http_log_text:
             raise RuntimeError("iPXE proxy-DHCP did not deliver the HTTP second-stage boot.ipxe script")
-        if 'GET /lx-rescue/0.1.0/bzImage HTTP/1.1" 200' not in http_log_text or 'GET /lx-rescue/0.1.0/initramfs.cpio.gz HTTP/1.1" 200' not in http_log_text:
+        if f'GET /lx-rescue/{VERSION}/bzImage HTTP/1.1" 200' not in http_log_text or f'GET /lx-rescue/{VERSION}/initramfs.cpio.gz HTTP/1.1" 200' not in http_log_text:
             raise RuntimeError("The second-stage script did not fetch both kernel and initramfs from the injected HTTP base URL")
         record("PASS: separate DHCP and proxy-DHCP servers delivered the second-stage script over HTTP; script fetched kernel and initramfs from the rendered server URL")
         TEST_GUEST_IP = discovered["ip"]
@@ -650,7 +651,7 @@ def main() -> int:
             record("PASS: reboot returned through PXE without a DHCP reservation, SSH/password started without authorization callback, discovery repeated, the in-RAM key matched the console, and /tmp was cleared")
 
         if args.reboot_only:
-            record("INCOMPLETE: reboot-only diagnostic; UEFI, tools and storage stages were not run")
+            record("INCOMPLETE: reboot-only diagnostic; UEFI and external-tool stages were not run")
             stop_qemu(process)
             process = None
             completed = True
@@ -664,11 +665,16 @@ def main() -> int:
         interfaces = remote(port, "test -c /dev/console && test -d /dev/pts && test -r /proc/cpuinfo && test -d /sys/class/net && echo DEV_PROC_SYS_OK", password)
         if "DEV_PROC_SYS_OK" not in interfaces:
             raise RuntimeError("/dev, /proc or /sys check failed")
-        filesystems = remote(port, "for m in ext2 ext4 exfat ntfs3 vfat nls_cp437 nls_iso8859-1 nls_utf8; do /sbin/modprobe \"$m\" || exit 1; done; cat /proc/filesystems", password)
-        for filesystem in ("ext2", "ext4", "vfat", "exfat", "ntfs3"):
-            if filesystem not in filesystems:
-                raise RuntimeError(f"Kernel filesystem driver missing: {filesystem}")
-        record("PASS: /dev, /proc, /sys and requested ext/FAT/exFAT/NTFS drivers are available")
+        module_scope = remote(
+            port,
+            "for m in ahci nvme sd_mod usb_storage ext2 ext3 ext4 vfat exfat ntfs3; do "
+            "if /sbin/modprobe --show-depends \"$m\" >/dev/null 2>&1; then echo UNEXPECTED_NON_NETWORK_MODULE; exit 9; fi; "
+            "done; echo NETWORK_ONLY_MODULE_BUNDLE_OK",
+            password,
+        )
+        if "NETWORK_ONLY_MODULE_BUNDLE_OK" not in module_scope:
+            raise RuntimeError("The network-focused initramfs includes a storage/filesystem module")
+        record("PASS: /dev, /proc, /sys are available; no storage/filesystem modules are bundled")
 
         script_fixture = temp / "external-tool.sh"
         script_fixture.write_text("#!/bin/sh\necho LX_EXTERNAL_SCRIPT_OK\n", encoding="ascii")
@@ -714,47 +720,10 @@ def main() -> int:
         process = None
         record("PASS: UEFI HTTP Boot via iPXE 2.0.0 reaches root/password SSH with host-key checking disabled")
 
-        record("START: SATA/AHCI, NVMe and USB mass-storage enumeration")
-        for name, filesystem in (("sata", "ext4"), ("nvme", "ext3"), ("usb", "ext2")):
-            image = temp / f"{name}.img"
-            subprocess.run(["qemu-img", "create", "-f", "raw", str(image), "32M"], check=True, stdout=subprocess.DEVNULL)
-            mkfs = shutil.which(f"mkfs.{filesystem}") or f"/usr/sbin/mkfs.{filesystem}"
-            subprocess.run([mkfs, "-F", "-q", str(image)], check=True)
-        process = launch_qemu(temp, "storage", service_port, image_service_port, storage=True, reboot_type=reboot_type, nic=args.nic)
-        port = process._lx_port
-        wait_for_ssh(port, password, timeout=180)
-        mounts = remote(
-            port,
-            "if grep -Eq '/dev/(sd|nvme)' /proc/mounts; then echo BLOCK_DEVICE_AUTOMOUNTED; exit 9; else echo NO_AUTO_MOUNT; fi",
-            password,
-        )
-        if "NO_AUTO_MOUNT" not in mounts:
-            raise RuntimeError("A test disk was mounted automatically")
-        record("PASS: QEMU SATA/NVMe/USB disks were not mounted automatically")
-        devices = remote(
-            port,
-            "for m in ahci nvme xhci-pci xhci-hcd ehci-pci ehci-hcd ohci-pci ohci-hcd uhci-hcd usb-storage uas sd_mod; do /sbin/modprobe \"$m\" || exit 1; done; for d in /dev/sda /dev/nvme0n1 /dev/sdb; do test -b $d || exit 10; done; echo SATA_NVME_USB_OK",
-            password,
-            timeout=120,
-        )
-        if "SATA_NVME_USB_OK" not in devices:
-            raise RuntimeError(f"Expected virtual storage devices were not found: {devices[-300:]!r}")
-        record("PASS: SATA/AHCI, NVMe and USB mass-storage devices enumerate")
-        remote(port, "mkdir -p /mnt/lx-test && mount -t ext4 -o ro /dev/sda /mnt/lx-test", password)
-        ro = remote(port, "grep ' /mnt/lx-test ' /proc/mounts", password)
-        if "ro," not in ro and " ro," not in ro:
-            raise RuntimeError("Manual read-only mount did not report read-only")
-        record("PASS: an explicit read-only ext4 mount succeeds")
-        remote(port, "umount /mnt/lx-test && mount -t ext3 -o ro /dev/nvme0n1 /mnt/lx-test && umount /mnt/lx-test && mount -t ext2 -o ro /dev/sdb /mnt/lx-test && umount /mnt/lx-test", password)
-        remote(port, "mount -t ext4 -o rw /dev/sda /mnt/lx-test && echo authorized-write >/mnt/lx-test/write-check && test -s /mnt/lx-test/write-check && umount /mnt/lx-test", password)
-        record("PASS: SATA/AHCI, NVMe and USB mass storage enumerate; no auto-mount; explicit RO/RW mounts work")
-        stop_qemu(process)
-        process = None
-
         if args.skip_reboot:
-            record("INCOMPLETE: BIOS/UEFI, SSH, tools and storage passed; reboot-to-PXE remains unvalidated")
+            record("INCOMPLETE: BIOS/UEFI, DHCP, SSH and external-tool checks passed; reboot-to-PXE remains unvalidated")
         else:
-            record("PASS: all QEMU validation stages completed")
+            record("PASS: QEMU PXE, DHCP, SSH, external-tool transfer/execution and reboot validation completed")
         completed = True
         return 0
     finally:

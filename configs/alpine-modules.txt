@@ -1,60 +1,6 @@
-# Alpine Linux 3.24.4 LTS module names loaded by the RAM initramfs.
-# Keep this list in sync with the hardware support documented in README.md.
+# Alpine Linux 3.24.4 x86_64 6.18.60-0-lts.
+# Network drivers are discovered from all Ethernet, USB-Ethernet, PHY/MDIO/PCS/DSA,
+# and supported virtual-NIC modules in the signed kernel tree. No storage drivers
+# or filesystems are copied into the rescue initramfs.
+# Required for BusyBox udhcpc to create AF_PACKET sockets.
 af_packet
-e100
-e1000
-e1000e
-pcnet32
-vmxnet3
-virtio_net
-ne2k_pci
-tulip
-3c59x
-igb
-igc
-ixgbe
-r8169
-8139cp
-8139too
-tg3
-bnx2
-b44
-sky2
-atl1c
-atl1e
-atlantic
-forcedeth
-via-rhine
-via-velocity
-sis190
-sis900
-alx
-r8152
-asix
-ax88179_178a
-cdc_ether
-cdc_ncm
-rndis_host
-lan78xx
-smsc95xx
-ahci
-nvme
-xhci-pci
-xhci-hcd
-ehci-pci
-ehci-hcd
-ohci-pci
-ohci-hcd
-uhci-hcd
-usb-storage
-uas
-sd_mod
-ext2
-ext4
-exfat
-ntfs3
-vfat
-msdos
-nls_cp437
-nls_iso8859-1
-nls_utf8

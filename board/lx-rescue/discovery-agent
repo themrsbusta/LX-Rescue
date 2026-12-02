@@ -29,16 +29,62 @@ current_ip() {
         /usr/bin/awk 'NR == 1 {split($4, a, "/"); print a[1]}'
 }
 
-# Generate the host key in RAM. SSH does not depend on DNS, TLS discovery,
-# server-side identity enrollment, or any authorization callback.
-if [ ! -s "$key_path" ]; then
-    if ! /usr/bin/dropbearkey -t ed25519 -f "$key_path" >/run/dropbear-keygen.log 2>&1; then
-        /bin/cat /run/dropbear-keygen.log >/dev/console 2>&1
-        echo "LX-Rescue: cannot create the in-RAM SSH host key" >/dev/console
-        exit 1
-    fi
+ensure_ssh() {
+    attempt=0
+    while [ "$attempt" -lt 15 ]; do
+        if [ -s "$dropbear_pid_file" ]; then
+            pid=$(/bin/cat "$dropbear_pid_file")
+            if /bin/kill -0 "$pid" 2>/dev/null; then
+                return 0
+            fi
+            /bin/rm -f "$dropbear_pid_file"
+        fi
+
+        if /bin/mkdir /run/dropbear-start.lock 2>/dev/null; then
+            if [ -s "$dropbear_pid_file" ]; then
+                pid=$(/bin/cat "$dropbear_pid_file")
+                if /bin/kill -0 "$pid" 2>/dev/null; then
+                    /bin/rmdir /run/dropbear-start.lock
+                    return 0
+                fi
+            fi
+
+            # SSH uses one key and one listener for all DHCP-configured NICs.
+            if [ ! -s "$key_path" ] && ! /usr/bin/dropbearkey -t ed25519 -f "$key_path" >/run/dropbear-keygen.log 2>&1; then
+                /bin/cat /run/dropbear-keygen.log >/dev/console 2>&1
+                /bin/rmdir /run/dropbear-start.lock
+                return 1
+            fi
+            /bin/chmod 0600 "$key_path"
+            /usr/sbin/dropbear -F -E -r "$key_path" -p 22 >/run/dropbear.log 2>&1 &
+            pid=$!
+            printf '%s\n' "$pid" >"$dropbear_pid_file"
+            wait_attempt=0
+            while [ "$wait_attempt" -lt 5 ]; do
+                /bin/kill -0 "$pid" 2>/dev/null && break
+                /bin/sleep 1
+                wait_attempt=$((wait_attempt + 1))
+            done
+            /bin/rmdir /run/dropbear-start.lock
+            if /bin/kill -0 "$pid" 2>/dev/null; then
+                return 0
+            fi
+            /bin/rm -f "$dropbear_pid_file"
+            /bin/cat /run/dropbear.log >/dev/console 2>&1
+            return 1
+        fi
+
+        /bin/sleep 1
+        attempt=$((attempt + 1))
+    done
+    return 1
+}
+
+if ! ensure_ssh; then
+    echo "LX-Rescue: Dropbear failed to become ready" >/dev/console
+    exit 1
 fi
-/bin/chmod 0600 "$key_path"
+
 if ! /usr/bin/dropbearkey -y -f "$key_path" >"$key_info" 2>&1; then
     echo "LX-Rescue: cannot read the in-RAM SSH host key" >/dev/console
     exit 1
@@ -50,24 +96,13 @@ fingerprint=$(/usr/bin/awk '/^Fingerprint: / {sub(/^Fingerprint: /, ""); print; 
     exit 1
 }
 
-/usr/sbin/dropbear -F -E -r "$key_path" -p 22 >/run/dropbear.log 2>&1 &
-printf '%s\n' "$!" >"$dropbear_pid_file"
-pid=$(/bin/cat "$dropbear_pid_file")
-attempt=0
-while [ "$attempt" -lt 5 ]; do
-    if /bin/kill -0 "$pid" 2>/dev/null; then
-        break
-    fi
-    /bin/sleep 1
-    attempt=$((attempt + 1))
-done
-if ! /bin/kill -0 "$pid" 2>/dev/null; then
-    /bin/cat /run/dropbear.log >/dev/console 2>&1
-    echo "LX-Rescue: Dropbear failed to start" >/dev/console
-    exit 1
-fi
 address=$(current_ip)
 echo "LX-Rescue SSH ready: root@$address MAC=$mac fingerprint=$fingerprint authentication=password" >/dev/console
+
+if [ "$callback_enabled" -ne 1 ]; then
+    echo "LX-Rescue: discovery callback not configured; SSH remains active" >/dev/console
+    exit 0
+fi
 
 base="https://lx-rescue-pxe:$port"
 curl_common="--silent --show-error --connect-timeout 4 --max-time 10 --cacert /etc/lx-rescue/pki/ca.pem --resolve lx-rescue-pxe:$port:$server"
@@ -75,11 +110,12 @@ client_hostname=$(/bin/hostname | /usr/bin/tr -cd 'A-Za-z0-9.-')
 [ -n "$client_hostname" ] || client_hostname=lx-rescue
 last_reported_ip=
 heartbeat=0
+response_file="/run/lx-rescue-discovery-$interface.response"
 while :; do
     address=$(current_ip)
-    if [ "$callback_enabled" -eq 1 ] && [ -n "$address" ] && { [ "$address" != "$last_reported_ip" ] || [ "$heartbeat" -ge 6 ]; }; then
+    if [ -n "$address" ] && { [ "$address" != "$last_reported_ip" ] || [ "$heartbeat" -ge 6 ]; }; then
         payload="{\"ip\":\"$address\",\"mac\":\"$mac\",\"hostname\":\"$client_hostname\",\"ssh_fingerprint\":\"$fingerprint\",\"ssh_public_key\":\"$public_key\"}"
-        status=$(/usr/bin/curl $curl_common --header 'Content-Type: application/json' --data "$payload" --output /run/lx-rescue-discovery.response --write-out '%{http_code}' "${base}/v1/discovery" 2>/dev/null) || status=000
+        status=$(/usr/bin/curl $curl_common --header 'Content-Type: application/json' --data "$payload" --output "$response_file" --write-out '%{http_code}' "${base}/v1/discovery" 2>/dev/null) || status=000
         if [ "$status" = 200 ]; then
             echo "LX-Rescue discovery callback accepted: $address MAC=$mac" >/dev/console
             last_reported_ip=$address

@@ -3,8 +3,9 @@ set -euo pipefail
 umask 077
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
+VERSION=${LX_RESCUE_VERSION:-0.1.1}
 TFTP_ROOT=/srv/lx-rescue/tftp
-WEB_ROOT=/srv/lx-rescue/www/lx-rescue/0.1.0
+WEB_ROOT=/srv/lx-rescue/www/lx-rescue/$VERSION
 CONFIG_DIR=/etc/lx-rescue
 INTERFACE=${LX_RESCUE_INTERFACE:-}
 HTTP_PORT=${LX_RESCUE_HTTP_PORT:-8088}
@@ -14,6 +15,7 @@ fail() { echo "LX-Rescue deployment: $*" >&2; exit 1; }
 valid_port() { [[ "$1" =~ ^[0-9]{1,5}$ ]] && (( 10#$1 >= 1 && 10#$1 <= 65535 )); }
 
 [[ "$(id -u)" -eq 0 ]] || fail "run through sudo."
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "invalid LX_RESCUE_VERSION."
 [[ -n "$INTERFACE" ]] || fail "set LX_RESCUE_INTERFACE to the client-LAN interface."
 [[ "$INTERFACE" =~ ^[A-Za-z0-9_.:-]+$ ]] || fail "invalid interface name."
 valid_port "$HTTP_PORT" || fail "invalid LX_RESCUE_HTTP_PORT."
@@ -65,12 +67,13 @@ install -m 0644 "$RUNTIME_TMP/initramfs.cpio.gz" "$WEB_ROOT/initramfs.cpio.gz"
 sed -e "s/@HOST_IP@/$HOST_IP/g" \
 	-e "s/@HTTP_PORT@/$HTTP_PORT/g" \
 	-e "s/@HOSTKEY_PORT@/$HOSTKEY_PORT/g" \
+	-e "s/@VERSION@/$VERSION/g" \
 	"$ROOT/pxe/boot.ipxe" >"$RUNTIME_TMP/boot.ipxe"
-grep -Fq "set base http://$HOST_IP:$HTTP_PORT/lx-rescue/0.1.0" "$RUNTIME_TMP/boot.ipxe"
+grep -Fq "set base http://$HOST_IP:$HTTP_PORT/lx-rescue/$VERSION" "$RUNTIME_TMP/boot.ipxe"
 grep -Fq "lxrescue.server=$HOST_IP lxrescue.port=$HOSTKEY_PORT" "$RUNTIME_TMP/boot.ipxe"
 grep -Fq 'kernel ${base}/bzImage' "$RUNTIME_TMP/boot.ipxe"
 grep -Fq 'initrd ${base}/initramfs.cpio.gz' "$RUNTIME_TMP/boot.ipxe"
-! grep -Eq '@HOST_|@HTTP_PORT@|@HOSTKEY_PORT@' "$RUNTIME_TMP/boot.ipxe"
+! grep -Eq '@HOST_|@HTTP_PORT@|@HOSTKEY_PORT@|@VERSION@' "$RUNTIME_TMP/boot.ipxe"
 install -m 0644 "$RUNTIME_TMP/boot.ipxe" "$TFTP_ROOT/boot.ipxe"
 install -m 0644 "$RUNTIME_TMP/boot.ipxe" "$WEB_ROOT/boot.ipxe"
 
@@ -79,28 +82,33 @@ install -m 0644 "$ROOT/private/pki/server.crt" /etc/lx-rescue/pki/server.crt
 install -m 0640 "$ROOT/private/pki/server.key" /etc/lx-rescue/pki/server.key
 chown root:lxrescue-keys /etc/lx-rescue/pki/server.key
 install -m 0644 "$ROOT/certs/lx-rescue-ca.pem" /etc/lx-rescue/pki/ca.crt
-cat >"$CONFIG_DIR/host.env" <<EOF
+cat >"$RUNTIME_TMP/host.env" <<EOF
 LX_RESCUE_BIND_IP=$HOST_IP
 LX_RESCUE_INTERFACE=$INTERFACE
 LX_RESCUE_HTTP_PORT=$HTTP_PORT
 LX_RESCUE_HOSTKEY_PORT=$HOSTKEY_PORT
 EOF
-chmod 0644 "$CONFIG_DIR/host.env"
+HOST_CONFIG_CHANGED=0
+if ! cmp -s "$RUNTIME_TMP/host.env" "$CONFIG_DIR/host.env" 2>/dev/null; then
+	install -m 0644 "$RUNTIME_TMP/host.env" "$CONFIG_DIR/host.env"
+	HOST_CONFIG_CHANGED=1
+fi
 
 IPXE_BINARIES="$ROOT/vendor/ipxe/2.0.0/bin"
 install -m 0644 "$IPXE_BINARIES/undionly.kpxe" "$TFTP_ROOT/undionly.kpxe"
 install -m 0644 "$IPXE_BINARIES/snponly.efi" "$TFTP_ROOT/snponly.efi"
 install -m 0644 "$IPXE_BINARIES/snponly.efi" "$WEB_ROOT/snponly.efi"
 chmod 0755 /srv/lx-rescue /srv/lx-rescue/tftp /srv/lx-rescue/www
-chmod 0755 /srv/lx-rescue/www/lx-rescue /srv/lx-rescue/www/lx-rescue/0.1.0
+chmod 0755 /srv/lx-rescue/www/lx-rescue "$WEB_ROOT"
 
 sed -e "s/@INTERFACE@/$INTERFACE/g" \
 	-e "s/@NETWORK_ADDRESS@/$NETWORK_ADDRESS/g" \
 	-e "s/@HOST_IP@/$HOST_IP/g" \
 	-e "s/@HTTP_PORT@/$HTTP_PORT/g" \
+	-e "s/@VERSION@/$VERSION/g" \
 	"$ROOT/deployment/dnsmasq-lx-rescue.conf" >"$CONFIG_DIR/dnsmasq.conf"
 chmod 0644 "$CONFIG_DIR/dnsmasq.conf"
-! grep -Eq '@INTERFACE@|@NETWORK_ADDRESS@|@HOST_IP@|@HTTP_PORT@' "$CONFIG_DIR/dnsmasq.conf"
+! grep -Eq '@INTERFACE@|@NETWORK_ADDRESS@|@HOST_IP@|@HTTP_PORT@|@VERSION@' "$CONFIG_DIR/dnsmasq.conf"
 
 install -m 0644 "$ROOT/deployment/lx-rescue-pxe-proxy.service" /etc/systemd/system/lx-rescue-pxe-proxy.service
 install -m 0644 "$ROOT/deployment/lx-rescue-http.service" /etc/systemd/system/lx-rescue-http.service
@@ -111,13 +119,17 @@ install -m 0755 "$ROOT/scripts/lx-rescue-http" /usr/local/libexec/lx-rescue-http
 systemd-analyze verify /etc/systemd/system/lx-rescue-pxe-proxy.service /etc/systemd/system/lx-rescue-http.service /etc/systemd/system/lx-rescue-hostkey.service
 systemctl daemon-reload
 systemctl enable --now lx-rescue-http.service lx-rescue-pxe-proxy.service lx-rescue-hostkey.service
-systemctl restart lx-rescue-http.service lx-rescue-pxe-proxy.service lx-rescue-hostkey.service
+if [[ "$HOST_CONFIG_CHANGED" -eq 1 ]]; then
+	systemctl restart lx-rescue-http.service
+fi
+systemctl restart lx-rescue-hostkey.service
+systemctl restart lx-rescue-pxe-proxy.service
 systemctl is-active --quiet lx-rescue-http.service
 systemctl is-active --quiet lx-rescue-pxe-proxy.service
 systemctl is-active --quiet lx-rescue-hostkey.service
 
 printf 'PXE proxy bound to %s on %s; the existing DHCP server remains authoritative.\n' "$INTERFACE" "$ADDRESS_CIDR"
-printf 'HTTP image URL: http://%s:%s/lx-rescue/0.1.0/\n' "$HOST_IP" "$HTTP_PORT"
+printf 'HTTP image URL: http://%s:%s/lx-rescue/%s/\n' "$HOST_IP" "$HTTP_PORT" "$VERSION"
 printf 'TLS discovery-only endpoint: https://lx-rescue-pxe:%s on %s.\n' "$HOSTKEY_PORT" "$HOST_IP"
 printf 'Deployment root password is stored in %s (mode 0600).\n' "$ROOT/private/ssh-root-password"
 printf 'Root/password SSH is ready at boot; discovery is informational and never gates SSH.\n'

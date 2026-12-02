@@ -2,8 +2,9 @@
 set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-BUILD="$ROOT/build.tempd"
-ARTIFACTS="$ROOT/artifacts"
+VERSION="${LX_RESCUE_VERSION:-0.1.1}"
+BUILD="${LX_RESCUE_BUILD_DIR:-$ROOT/build.tempd}"
+ARTIFACTS="${LX_RESCUE_ARTIFACT_DIR:-$ROOT/artifacts}"
 VENDOR="$ROOT/vendor/alpine"
 PACKAGES="$VENDOR/packages"
 NETBOOT="$VENDOR/alpine-netboot-3.24.4-x86_64.tar.gz"
@@ -41,7 +42,16 @@ KERNEL="$RELEASE_DIR/vmlinuz-lts"
 file "$KERNEL" | grep -Fq 'bzImage'
 strings "$KERNEL" | grep -F "$KERNEL_RELEASE" >/dev/null
 
-if [[ -s "$BUILD/alpine-modloop/modules/$KERNEL_RELEASE/modules.dep" ]]; then
+if [[ -n "${LX_RESCUE_MODULE_SOURCE_DIR:-}" || -n "${LX_RESCUE_FIRMWARE_SOURCE_DIR:-}" ]]; then
+	MODULE_SOURCE="${LX_RESCUE_MODULE_SOURCE_DIR:-}"
+	FIRMWARE_SOURCE="${LX_RESCUE_FIRMWARE_SOURCE_DIR:-}"
+	[[ -s "$MODULE_SOURCE/modules.dep" && -d "$FIRMWARE_SOURCE" ]] || {
+		echo "LX_RESCUE_MODULE_SOURCE_DIR and LX_RESCUE_FIRMWARE_SOURCE_DIR must identify the same Alpine modloop." >&2
+		exit 1
+	}
+	MODULE_SOURCE=$(CDPATH= cd -- "$MODULE_SOURCE" && pwd -P)
+	FIRMWARE_SOURCE=$(CDPATH= cd -- "$FIRMWARE_SOURCE" && pwd -P)
+elif [[ -s "$BUILD/alpine-modloop/modules/$KERNEL_RELEASE/modules.dep" ]]; then
 	MODULE_SOURCE="$BUILD/alpine-modloop/modules/$KERNEL_RELEASE"
 	FIRMWARE_SOURCE="$BUILD/alpine-modloop/modules/firmware"
 else
@@ -88,24 +98,46 @@ install -m 0644 "$ROOT/configs/alpine-modules.txt" "$ROOTFS/etc/lx-rescue/module
 install -m 0755 "$ROOT/board/lx-rescue/init" "$ROOTFS/init"
 install -m 0644 "$ROOT/board/lx-rescue/inittab" "$ROOTFS/etc/inittab"
 install -m 0755 "$ROOT/board/lx-rescue/rcS" "$ROOTFS/etc/init.d/rcS"
+install -m 0755 "$ROOT/board/lx-rescue/load-network-drivers" "$ROOTFS/usr/sbin/lx-rescue-load-network-drivers"
 install -m 0755 "$ROOT/board/lx-rescue/udhcpc.script" "$ROOTFS/etc/udhcpc/lx-rescue.script"
 install -m 0755 "$ROOT/board/lx-rescue/discovery-agent" "$ROOTFS/usr/sbin/lx-rescue-discovery-agent"
 printf 'lx-rescue\n' >"$ROOTFS/etc/hostname"
 printf '127.0.0.1 localhost lx-rescue\n::1 localhost\n' >"$ROOTFS/etc/hosts"
-printf 'LX-Rescue 0.1.0\nDeployment-specific root/password SSH starts after DHCP.\n' >"$ROOTFS/etc/motd"
+printf 'LX-Rescue %s\nDeployment-specific root/password SSH starts after DHCP.\n' "$VERSION" >"$ROOTFS/etc/motd"
 chmod 0700 "$ROOTFS/root"
 
 python3 "$ROOT/scripts/select-alpine-modules.py" \
 	--source-root "$MODULE_SOURCE" \
 	--firmware-root "$FIRMWARE_SOURCE" \
 	--dest-root "$ROOTFS/lib/modules/$KERNEL_RELEASE" \
-	--module-list "$ROOT/configs/alpine-modules.txt"
+	--module-list "$ROOT/configs/alpine-modules.txt" \
+	--network-fallback-file "$ROOTFS/etc/lx-rescue/network-aliasless-modules" \
+	--network-driver-manifest-file "$ROOT/licenses/alpine-network-driver-inventory.tsv"
+python3 "$ROOT/scripts/compress-kernel-modules.py" "$ROOTFS/lib/modules/$KERNEL_RELEASE"
 chroot "$ROOTFS" /sbin/depmod -a "$KERNEL_RELEASE"
-chroot "$ROOTFS" /sbin/modprobe -S "$KERNEL_RELEASE" --show-depends e1000 | grep -Fq '/kernel/drivers/net/ethernet/intel/e1000/e1000.ko'
-chroot "$ROOTFS" /sbin/modprobe -S "$KERNEL_RELEASE" --show-depends pcnet32 | grep -Fq '/kernel/drivers/net/ethernet/amd/pcnet32.ko'
-chroot "$ROOTFS" /sbin/modprobe -S "$KERNEL_RELEASE" --show-depends vmxnet3 | grep -Fq '/kernel/drivers/net/vmxnet3/vmxnet3.ko'
-chroot "$ROOTFS" /sbin/modprobe -S "$KERNEL_RELEASE" --show-depends virtio_net | grep -Fq '/kernel/drivers/net/virtio_net.ko'
+for module in e1000 e1000e pcnet32 r8169 tg3 r8152 vmxnet3 virtio_net; do
+	chroot "$ROOTFS" /sbin/modprobe -S "$KERNEL_RELEASE" --show-depends "$module" >/dev/null
+done
+chroot "$ROOTFS" /sbin/modprobe -S "$KERNEL_RELEASE" -R 'pci:v00001022d00002000sv00000000sd00000000bc02sc00i00' | grep -Fxq pcnet32
+chroot "$ROOTFS" /sbin/modprobe -S "$KERNEL_RELEASE" -R 'pci:v000015ADd000007B0sv00000000sd00000000bc02sc00i00' | grep -Fxq vmxnet3
+chroot "$ROOTFS" /sbin/modprobe -S "$KERNEL_RELEASE" -R 'pci:v00001AF4d00001041sv00001AF4sd00001100bc02sc00i00' | grep -Fxq virtio_pci
+python3 - "$ROOTFS/lib/modules/$KERNEL_RELEASE" <<'PY'
+from pathlib import Path
+import sys
+
+module_root = Path(sys.argv[1])
+forbidden = {"ahci", "nvme", "sd_mod", "usb_storage", "ext2", "ext3", "ext4", "vfat", "exfat", "ntfs3"}
+for line in (module_root / "modules.dep").read_text().splitlines():
+    name = Path(line.split(":", 1)[0]).name
+    for suffix in (".ko.zst", ".ko.xz", ".ko.gz", ".ko"):
+        if name.endswith(suffix):
+            name = name[:-len(suffix)]
+            break
+    if name.replace("-", "_") in forbidden:
+        raise SystemExit(f"Non-network module unexpectedly selected: {name}")
+PY
 python3 "$ROOT/scripts/generate-license-inventory.py" --rootfs "$ROOTFS"
+python3 "$ROOT/scripts/generate-firmware-inventory.py" --rootfs "$ROOTFS"
 
 python3 - "$ROOTFS" <<'PY'
 from pathlib import Path
@@ -148,7 +180,7 @@ printf '%s\n' "$ROOTFS" >"$BUILD/alpine-rootfs-active"
 } >"$ROOT/reports/alpine-assembly.txt"
 
 if [[ -n "${SUDO_UID:-}" && -n "${SUDO_GID:-}" ]]; then
-	chown "$SUDO_UID:$SUDO_GID" "$ARTIFACTS/bzImage" "$ARTIFACTS/initramfs.cpio.gz" "$ROOT/configs/alpine-kernel.config" "$ROOT/reports/alpine-assembly.txt" "$BUILD/alpine-rootfs-active"
+	chown "$SUDO_UID:$SUDO_GID" "$ARTIFACTS/bzImage" "$ARTIFACTS/initramfs.cpio.gz" "$ROOT/configs/alpine-kernel.config" "$ROOT/reports/alpine-assembly.txt" "$ROOT/licenses/alpine-network-driver-inventory.tsv" "$ROOT/licenses/alpine-packages.tsv" "$ROOT/licenses/alpine-source-refs.tsv" "$ROOT/licenses/firmware-sha256.tsv" "$ROOT/licenses/firmware-licenses.tsv" "$BUILD/alpine-rootfs-active"
 fi
 du -h "$ARTIFACTS/bzImage" "$ARTIFACTS/initramfs.cpio.gz"
 echo "Alpine kernel and locked initramfs assembled from signature-verified prebuilt components."

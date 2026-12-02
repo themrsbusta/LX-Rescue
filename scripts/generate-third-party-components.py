@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Generate an inventory from the exact v0.1.0 extracted root filesystem."""
+"""Generate an inventory from the exact release root filesystem."""
 
 from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import hashlib
+import lzma
 import json
 import os
 import re
@@ -16,8 +18,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-EXPECTED_BINARY_SHA256 = "49371d5a8e01e4862ec91257d7eb259c245e6fc790140840d0bb3a26efedad91"
-SOURCE_URL = "https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.0/LX-Rescue-0.1.0-GPL-sources.tar.gz"
+EXPECTED_V010_BINARY_SHA256 = "49371d5a8e01e4862ec91257d7eb259c245e6fc790140840d0bb3a26efedad91"
 
 
 def digest(path: Path) -> str:
@@ -48,9 +49,18 @@ def readelf_info(path: Path) -> dict:
 
 
 def module_license(path: Path) -> str | None:
-    result = subprocess.run(["readelf", "-p", ".modinfo", str(path)], capture_output=True, text=True, check=False)
-    licenses = re.findall(r"license=([^\r\n]+)", result.stdout)
-    return licenses[0].strip() if licenses else None
+    data = path.read_bytes()
+    if path.name.endswith(".ko.gz"):
+        data = gzip.decompress(data)
+    elif path.name.endswith(".ko.xz"):
+        data = lzma.decompress(data)
+    elif path.name.endswith(".ko.zst"):
+        result = subprocess.run(["zstd", "-d", "-q", "-c", str(path)], capture_output=True, check=False)
+        if result.returncode:
+            return None
+        data = result.stdout
+    licenses = re.findall(rb"license=([^\x00]+)", data)
+    return licenses[0].decode("ascii", "replace").strip() if licenses else None
 
 
 def resolve_guest_symlink(root: Path, link: Path) -> Path | None:
@@ -100,7 +110,7 @@ def package_for_path(relative: str, path: Path, root: Path, package_hashes: dict
         return "linux-lts"
     if relative.startswith("lib/firmware/"):
         return "linux-firmware"
-    if relative in {"init", "usr/sbin/lx-rescue-discovery-agent", "etc/init.d/rcS", "etc/udhcpc/lx-rescue.script"}:
+    if relative in {"init", "usr/sbin/lx-rescue-discovery-agent", "usr/sbin/lx-rescue-load-network-drivers", "etc/init.d/rcS", "etc/udhcpc/lx-rescue.script"}:
         return "lx-rescue-project"
     if relative == "usr/lib/libapk.so.3.0.0":
         return "libapk"
@@ -178,7 +188,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rootfs", type=Path, required=True, help="Extracted initramfs root used in the public release")
     parser.add_argument("--output", type=Path, default=ROOT / "THIRD_PARTY_COMPONENTS.yaml")
+    parser.add_argument("--version", default=os.environ.get("LX_RESCUE_VERSION", "0.1.1"))
     args = parser.parse_args()
+    version = args.version
+    source_url = f"https://github.com/themrsbusta/LX-Rescue/releases/download/v{version}/LX-Rescue-{version}-GPL-sources.tar.gz"
     rootfs = args.rootfs.resolve()
     if not rootfs.is_dir():
         raise SystemExit(f"Initramfs root does not exist: {rootfs}")
@@ -208,12 +221,12 @@ def main() -> int:
             "Source artifact SHA-256": digest(ROOT / "vendor/ipxe/2.0.0/source-12798ec.tar.gz"),
         },
         "lx-rescue-project": {
-            "Package": "lx-rescue-project", "Version": "0.1.0", "License expression": "MIT",
+            "Package": "lx-rescue-project", "Version": version, "License expression": "MIT",
             "Upstream URL": "https://github.com/themrsbusta/LX-Rescue", "Source artifact": "project source tree",
             "Source artifact SHA-256": "see Git commit and release assets",
         },
         "initramfs": {
-            "Package": "initramfs", "Version": "0.1.0", "License expression": "SEE_COMPONENT_LICENSES",
+            "Package": "initramfs", "Version": version, "License expression": "SEE_COMPONENT_LICENSES",
             "Upstream URL": "https://github.com/themrsbusta/LX-Rescue", "Source artifact": "aggregate; see component sources",
             "Source artifact SHA-256": "8bc7b3001fc4204add53b8130a496a9c1346702c1e8bd7028b98e0fa74dc45e2",
         },
@@ -238,12 +251,12 @@ def main() -> int:
             "license_expression": license_expression,
             "copyright_holder": copyright_holder(name, license_expression),
             "source_availability": (
-                f"Included in the matching corresponding-source release asset: {SOURCE_URL}; exact Alpine APKBUILD and source hashes are included."
+                f"Included in the matching corresponding-source release asset: {source_url}; exact Alpine APKBUILD and source hashes are included."
                 if copyleft or name == "dropbear" else "Upstream source is identified by the exact package version and pinned Alpine aports commit; permissive source is not duplicated in the corresponding-source asset unless specifically listed."
             ),
             "redistribution_requirements": distribution_requirements(license_expression, name),
             "compliance_status": (
-                "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.0 binary"
+                f"PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v{version} binary"
                 if copyleft else "PASS_SOURCE_BUNDLE_INCLUDED; retain all embedded component notices"
                 if name == "dropbear" else "PASS_NO_CORRESPONDING_SOURCE_OBLIGATION; retain license notices"
             ),
@@ -295,7 +308,7 @@ def main() -> int:
         relative = path.relative_to(rootfs).as_posix()
         mode = path.stat().st_mode
         firmware = relative.startswith("lib/firmware/")
-        is_module = relative.endswith(".ko")
+        is_module = relative.endswith((".ko", ".ko.gz", ".ko.xz", ".ko.zst"))
         is_elf = path.read_bytes()[:4] == b"\x7fELF"
         is_script = bool(mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH))
         if not (firmware or is_module or is_elf or is_script):
@@ -309,7 +322,7 @@ def main() -> int:
         record = {
             "component_name": package,
             "package_name": package,
-            "exact_version": package_meta.get("Version", "0.1.0" if package == "lx-rescue-project" else "20260519-r0" if firmware else "unknown"),
+            "exact_version": package_meta.get("Version", version if package == "lx-rescue-project" else "20260519-r0" if firmware else "unknown"),
             "architecture": "x86_64" if not firmware else "firmware_blob",
             "binary_path": "/" + relative,
             "binary_sha256": digest(path),
@@ -370,7 +383,7 @@ def main() -> int:
         file_records.append({
             "component_name": name,
             "package_name": name,
-            "exact_version": "6.18.60-0-lts" if name == "linux-lts" else "2.0.0" if name == "iPXE" else "0.1.0",
+            "exact_version": "6.18.60-0-lts" if name == "linux-lts" else "2.0.0" if name == "iPXE" else version,
             "architecture": "x86_64",
             "binary_path": "/" + path.relative_to(ROOT).as_posix(),
             "binary_sha256": digest(path),
@@ -378,23 +391,26 @@ def main() -> int:
             "license_spdx": "GPL-2.0-only" if name in {"linux-lts", "iPXE"} else "NOASSERTION" if name == "initramfs" else "MIT" if name == "lx-rescue-project" else license_expression,
             "license_exception_notices": "iPXE COPYING, COPYING.GPLv2 and COPYING.UBDL, plus source-file notices" if name == "iPXE" else None,
             "copyright_holder": copyright_holder(name, license_expression),
-            "source_availability": f"Matching source included in {SOURCE_URL}" if name in {"linux-lts", "iPXE"} else "The initramfs is an aggregate artifact; component sources are inventoried individually.",
+            "source_availability": f"Matching source included in {source_url}" if name in {"linux-lts", "iPXE"} else "The initramfs is an aggregate artifact; component sources are inventoried individually.",
             "redistribution_requirements": distribution_requirements(license_expression, name),
-            "compliance_status": "PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v0.1.0 binary" if name in {"linux-lts", "iPXE"} else "PASS_COMPONENTS_INVENTORIED",
+            "compliance_status": f"PASS_SOURCE_BUNDLE_INCLUDED; public release asset is linked beside v{version} binary" if name in {"linux-lts", "iPXE"} else "PASS_COMPONENTS_INVENTORIED",
         })
 
     original_binary = ROOT / "dist/LX-Rescue-0.1.0-x86_64.tar.gz"
-    if original_binary.exists() and digest(original_binary) != EXPECTED_BINARY_SHA256:
+    if original_binary.exists() and digest(original_binary) != EXPECTED_V010_BINARY_SHA256:
         raise SystemExit("The current dist binary does not match the originally published v0.1.0 archive checksum")
 
     output = {
         "schema_version": 1,
         "project": "LX-Rescue",
         "organization": "Panthera Research",
-        "release": "v0.1.0",
+        "release": f"v{version}",
         "audit_basis": {
-            "binary_asset": "LX-Rescue-0.1.0-x86_64.tar.gz",
-            "binary_asset_sha256": EXPECTED_BINARY_SHA256,
+            "binary_asset": f"LX-Rescue-{version}-x86_64.tar.gz",
+            "binary_asset_sha256": EXPECTED_V010_BINARY_SHA256 if version == "0.1.0" else None,
+            "binary_asset_sha256_manifest": f"LX-Rescue-{version}.SHA256SUMS",
+            "kernel_sha256": digest(ROOT / "artifacts/bzImage"),
+            "initramfs_sha256": digest(ROOT / "artifacts/initramfs.cpio.gz"),
             "rootfs": "initramfs extracted from the public release archive",
             "runtime_packages_audited": len(package_records),
             "regular_executable_library_and_module_files": sum(1 for item in file_records if item["file_kind"] in {"ELF executable or shared object", "loadable_kernel_module", "executable script"}),
@@ -421,7 +437,7 @@ def main() -> int:
             "binary_release_preservation": "PASS: original published archive SHA-256 is preserved; inventory does not modify the binary asset.",
         },
         "references": {
-            "sources": SOURCE_URL,
+            "sources": source_url,
             "alpine_aports": "https://github.com/alpinelinux/aports",
             "linux_kernel_license_rules": "https://www.kernel.org/doc/html/latest/process/license-rules.html",
             "gpl_v2": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html",

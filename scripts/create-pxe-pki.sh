@@ -7,6 +7,7 @@ PUBLIC="$ROOT/certs"
 
 mkdir -p "$PRIVATE" "$PUBLIC"
 chmod 0700 "$ROOT/private" "$PRIVATE"
+chmod 0755 "$PUBLIC"
 umask 077
 
 if [[ ! -s "$PRIVATE/ca.key" && ! -e "$PRIVATE/ca.crt" ]]; then

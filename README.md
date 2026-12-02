@@ -9,7 +9,7 @@ The project is maintained by **Panthera Research**. LX-Rescue is an operating en
 - x86_64 Linux kernel with an Alpine Linux 3.24.4 prebuilt userspace.
 - BIOS PXE and UEFI PXE/HTTP Boot through iPXE.
 - Proxy DHCP and read-only TFTP through dnsmasq; the existing DHCP server continues to assign client addresses.
-- Automatic loading of selected Ethernet drivers, DHCP configuration, and client discovery callback.
+- Automatic loading of every Ethernet driver and required firmware available in the pinned Alpine kernel module tree, including compatible USB and PC Card network adapters; DHCP starts independently on every detected Ethernet interface.
 - Boot-time Dropbear SSH with root/password authentication and SFTP.
 - Transfer and execution of external tools and their libraries in RAM; no package manager or guest-side compilation is required.
 - RAM-backed `/run` and `/tmp`; no automatic local-disk mounting or modification.
@@ -21,7 +21,7 @@ The project is maintained by **Panthera Research**. LX-Rescue is an operating en
 
 - 64-bit x86 PC with at least 256 MiB RAM.
 - BIOS or UEFI network boot. Secure Boot is not supported by this release.
-- A PXE-capable Ethernet adapter with a driver available in the included kernel and selected modules.
+- A PXE-capable Ethernet adapter supported by the included Linux kernel. The initramfs carries the complete Ethernet driver set from the matching Alpine kernel modules and their available firmware; it does not require per-computer image rebuilds.
 - Connectivity to a LAN with an existing DHCP service. The client does not need Internet access.
 
 ### PXE server
@@ -32,13 +32,13 @@ The project is maintained by **Panthera Research**. LX-Rescue is an operating en
 
 ## Deploy the release
 
-Download the `LX-Rescue-0.1.0-x86_64.tar.gz` asset and `SHA256SUMS.txt` from the [v0.1.0 release](https://github.com/themrsbusta/LX-Rescue/releases/tag/v0.1.0), then verify the archive before extracting it:
+Download the `LX-Rescue-0.1.1-x86_64.tar.gz` asset and `LX-Rescue-0.1.1.SHA256SUMS` from the [v0.1.1 release](https://github.com/themrsbusta/LX-Rescue/releases/tag/v0.1.1), then verify the archive before extracting it:
 
 ```sh
-sha256sum -c SHA256SUMS.txt
-mkdir LX-Rescue-0.1.0
-tar -xzf LX-Rescue-0.1.0-x86_64.tar.gz -C LX-Rescue-0.1.0
-cd LX-Rescue-0.1.0
+sha256sum -c LX-Rescue-0.1.1.SHA256SUMS
+mkdir LX-Rescue-0.1.1
+tar -xzf LX-Rescue-0.1.1-x86_64.tar.gz -C LX-Rescue-0.1.1
+cd LX-Rescue-0.1.1
 ```
 
 Select the interface connected to the client LAN. The deployment script detects its IPv4 address and subnet, renders all PXE URLs, and activates only the LX-Rescue services:
@@ -70,7 +70,7 @@ The discovery callback reports the booted client's IP, MAC, hostname, and SSH pu
 
 ## Source and reproduction
 
-The source tree is browsable in this repository. It includes the initramfs filesystem scripts, kernel configuration, selected module list, PXE and dnsmasq templates, systemd units, assembly/deployment scripts, tests, and license inventory. The matching GPL and LGPL source inputs, Alpine recipes, patches, configurations, and iPXE source are in the [`LX-Rescue-0.1.0-GPL-sources.tar.gz`](https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.0/LX-Rescue-0.1.0-GPL-sources.tar.gz) asset next to the original binary download. Verify it with `LX-Rescue-0.1.0-GPL-sources.SHA256SUMS`; the archive also contains an internal `SHA256SUMS` for its source files. The kernel and Alpine packages are pinned to verified prebuilt inputs; assembling the rescue image does not require compiling the kernel or userspace components.
+The source tree is browsable in this repository. It includes the initramfs scripts, matching kernel configuration, Ethernet driver inventory, PXE and dnsmasq templates, service units, assembly/deployment scripts, tests, and license inventory. The corresponding GPL and LGPL source inputs, Alpine recipes, patches, configurations, and iPXE source are in the [`LX-Rescue-0.1.1-GPL-sources.tar.gz`](https://github.com/themrsbusta/LX-Rescue/releases/download/v0.1.1/LX-Rescue-0.1.1-GPL-sources.tar.gz) asset next to the binary. Verify it with `LX-Rescue-0.1.1-GPL-sources.SHA256SUMS`; the archive also contains an internal `SHA256SUMS` for its source files. The kernel and Alpine packages are pinned to verified prebuilt inputs; assembling the rescue image does not compile the kernel or userspace components.
 
 To fetch and verify those inputs and assemble the base image:
 
@@ -79,13 +79,13 @@ python3 scripts/fetch-alpine-inputs.py
 sudo ./scripts/assemble-alpine.sh
 ```
 
-To validate and create the corresponding-source release asset for the unchanged v0.1.0 binary, run `python3 scripts/package-corresponding-sources.py`. The script checks the release archive digest, every pinned Alpine recipe file, every locally recorded source checksum, all required upstream source archives, and the iPXE source/binary checksums before packaging; it does not compile components. See [`SOURCE_DISTRIBUTION.md`](SOURCE_DISTRIBUTION.md) for the source coverage and future release procedure.
+To validate and create the corresponding-source asset for the v0.1.1 binary, run `python3 scripts/package-corresponding-sources.py`. The script checks the release archive digest, every pinned Alpine recipe file, every locally recorded source checksum, all required upstream source archives, and the iPXE source/binary checksums before packaging; it does not compile components. See [`SOURCE_DISTRIBUTION.md`](SOURCE_DISTRIBUTION.md) for source coverage and packaging details.
 
 The resulting root account is locked. Deployment personalizes a copy of the base initramfs with that server's private password hash and CA certificate. See [architecture](ARCHITECTURE.md), [license notices](THIRD_PARTY_NOTICES.md), and [validation results](VALIDATION.md).
 
 ## Validation and limitations
 
-The release reuses the prebuilt kernel/initramfs validated during development. QEMU testing covered 256 MiB RAM, PXE boot, PCnet networking, DHCP, SSH commands, SFTP, external tools, storage enumeration, and no automatic disk mounting. An external VMware BIOS PXE client also booted with the AMD PCnet adapter. Physical hardware validation remains pending. The full matrix and evidence are listed in [VALIDATION.md](VALIDATION.md).
+Release 0.1.1 reuses the signature-verified Alpine kernel and prebuilt userspace. Its initramfs includes all 242 Ethernet modules in the matching Alpine kernel module tree, 28 USB/PC Card network-bus support modules, two virtual-network transports, their dependency closure, and 101 firmware files referenced by those modules. Network tests cover DHCP, root/password SSH commands, and no local-disk mounts at 256 MiB RAM across PCI and USB QEMU adapters. The full test record and any remaining validation are listed in [VALIDATION.md](VALIDATION.md).
 
 This release targets x86_64 only. Secure Boot, local persistent storage, automatic disk mounting, graphical access, package management, agent-specific software, and full recovery tools are out of scope.
 
