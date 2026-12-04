@@ -18,6 +18,8 @@
 
 ## Unreleased
 
+- Install the rendered `boot.ipxe` as TFTP `autoexec.ipxe` too, providing a global fallback for iPXE clients whose DHCP chain-class rule is missed.
+
 ## 0.1.2 — Generic network-driver fallback
 
 - Added a full network-module fallback for no-interface boots. Later HTTP logs showed the photographed physical boot had actually downloaded v0.1.0, so v0.1.2 hardware acceptance remains pending.

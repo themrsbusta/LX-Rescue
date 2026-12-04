@@ -29,10 +29,11 @@ The installer creates a private TLS CA/server identity and the shared root passw
 - Legacy BIOS: `undionly.kpxe` over TFTP.
 - UEFI PXE: `snponly.efi` over TFTP.
 - UEFI HTTP Boot: `snponly.efi` over the existing read-only HTTP service.
+- iPXE startup fallback: `autoexec.ipxe` is available from the TFTP root and runs the same rendered script as `boot.ipxe`.
 - Second-stage iPXE: the global iPXE DHCP user-class/option rule returns an explicit HTTP boot-script URL.
 - Kernel and initramfs: fetched over HTTP using the rendered server IPv4 address and selected port.
 
-The URL is rendered at deployment time; it is never left empty or based on an unset `next-server` value. The proxy recognizes iPXE through its DHCP user class and option 175 so a second-stage client receives `boot.ipxe` instead of being sent back to the first-stage loader.
+The URLs are rendered at deployment time; they are never left empty or based on an unset `next-server` value. The proxy recognizes iPXE through its DHCP user class and option 175 so a second-stage client receives `boot.ipxe` instead of being sent back to the first-stage loader. The TFTP `autoexec.ipxe` fallback handles iPXE clients that do not use or receive that DHCP chain rule.
 
 ## Client access
 

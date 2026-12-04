@@ -75,6 +75,7 @@ grep -Fq 'kernel ${base}/bzImage' "$RUNTIME_TMP/boot.ipxe"
 grep -Fq 'initrd ${base}/initramfs.cpio.gz' "$RUNTIME_TMP/boot.ipxe"
 ! grep -Eq '@HOST_|@HTTP_PORT@|@HOSTKEY_PORT@|@VERSION@' "$RUNTIME_TMP/boot.ipxe"
 install -m 0644 "$RUNTIME_TMP/boot.ipxe" "$TFTP_ROOT/boot.ipxe"
+install -m 0644 "$RUNTIME_TMP/boot.ipxe" "$TFTP_ROOT/autoexec.ipxe"
 install -m 0644 "$RUNTIME_TMP/boot.ipxe" "$WEB_ROOT/boot.ipxe"
 
 # The LAN DHCP server may still advertise a versioned boot.ipxe URL from an
