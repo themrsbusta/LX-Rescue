@@ -2,7 +2,7 @@
 
 LX-Rescue is a temporary, RAM-only Linux environment for remote computer maintenance. It boots over PXE, configures Ethernet through DHCP, and gives an authorized operator a root shell and SFTP access over SSH without relying on the operating system installed on the target computer.
 
-The project is maintained by **Panthera Softwares**. LX-Rescue is an operating environment, not a conventional Linux distribution, a permanent application server, or an embedded AI system. It does not depend on Argos, Jaspe, or any particular AI provider or agent. Its purpose is comparable to a remote maintenance interface: it provides shell and hardware access instead of a graphical KVM.
+The project is maintained by **Panthera Softwares**. LX-Rescue is an operating environment, not a conventional Linux distribution, a permanent application server, or an embedded AI system. It is independent of any particular AI provider or agent. Its purpose is comparable to a remote maintenance interface: it provides shell and hardware access instead of a graphical KVM.
 
 ## Capabilities
 
