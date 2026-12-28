@@ -213,7 +213,7 @@ def create_license_indexes(package_root: Path, cache_dir: Path) -> None:
         "Dropbear's bundled LibTomCrypt/LibTomMath licenses and imported sshpty, keyimport and curve25519 notices "
         "are copied to `LICENSES/Dropbear/` from the exact source archive. "
         "See `THIRD_PARTY_COMPONENTS.yaml` for the shipped file paths and component mapping. No upstream holder is "
-        "replaced by Panthera Softwares.\n",
+        "replaced by Panthera Research.\n",
         encoding="utf-8",
     )
 

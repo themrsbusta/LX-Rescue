@@ -1,6 +1,6 @@
 # Third-party notices
 
-LX-Rescue's original project code is copyright © 2026 Panthera Softwares and is licensed under the MIT License in [`LICENSE`](LICENSE). The MIT license applies only to original Panthera Softwares code. It does not replace, extend, or relicense the terms of components included in the bootable image.
+LX-Rescue's original project code is copyright © 2026 Panthera Research and is licensed under the MIT License in [`LICENSE`](LICENSE). The MIT license applies only to original Panthera Research code. It does not replace, extend, or relicense the terms of components included in the bootable image.
 
 ## Kernel and Alpine userspace
 
@@ -29,7 +29,7 @@ The copyleft packages actually present include `alpine-baselayout` and its data 
 
 ## Firmware notices
 
-The v0.2.1 initramfs redistributes 101 firmware files from Alpine's signed Linux firmware package; the unchanged v0.1.0 image contains 45. [`licenses/firmware-licenses.tsv`](licenses/firmware-licenses.tsv) maps each current file path and SHA-256 to its exact statement in the matching upstream `WHENCE` file. The package's `WHENCE`, general `LICENSE`, and every per-file license text referenced by the selected firmware are included under [`licenses/firmware/`](licenses/firmware/). The original firmware notices and redistribution terms remain applicable; firmware is not relicensed by Panthera Softwares.
+The v0.2.1 initramfs redistributes 101 firmware files from Alpine's signed Linux firmware package; the unchanged v0.1.0 image contains 45. [`licenses/firmware-licenses.tsv`](licenses/firmware-licenses.tsv) maps each current file path and SHA-256 to its exact statement in the matching upstream `WHENCE` file. The package's `WHENCE`, general `LICENSE`, and every per-file license text referenced by the selected firmware are included under [`licenses/firmware/`](licenses/firmware/). The original firmware notices and redistribution terms remain applicable; firmware is not relicensed by Panthera Research.
 
 ## iPXE
 

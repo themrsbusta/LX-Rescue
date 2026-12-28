@@ -158,7 +158,7 @@ def distribution_requirements(expression: str, kind: str) -> str:
     if expression in {"MIT", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "NCSA", "curl", "SSH-OpenSSH"} or "MIT" in expression or "BSD-" in expression:
         return "Retain the original copyright, license and disclaimer notices; preserve upstream license choice and do not relicense under Panthera MIT."
     if kind == "lx-rescue-project":
-        return "Panthera Softwares's independently authored project files are MIT; third-party material remains under its own license."
+        return "Panthera Research's independently authored project files are MIT; third-party material remains under its own license."
     return "See the exact upstream license text and copyright notice included with the component."
 
 
@@ -180,7 +180,7 @@ def copyright_holder(package: str, expression: str) -> str:
         "scanelf": "pax-utils contributors; see upstream source-file notices.",
         "alpine-baselayout": "Alpine Linux contributors and per-file authors; see upstream notices.",
         "alpine-baselayout-data": "Alpine Linux contributors and per-file authors; see upstream notices.",
-        "lx-rescue-project": "Panthera Softwares, for independently authored LX-Rescue integration files.",
+        "lx-rescue-project": "Panthera Research, for independently authored LX-Rescue integration files.",
         "iPXE": "iPXE project and individual contributors; retain file-specific license and copyright notices.",
     }
     return known.get(package, "See upstream copyright and license notices; this package may contain multiple authors and holders.")
@@ -420,7 +420,7 @@ def main() -> int:
             "symlink_aliases_to_elf": len(aliases),
             "compiler_used": False,
         },
-        "project_license_scope": "LICENSE is MIT for independently authored Panthera Softwares project code only; third-party files retain their original licenses.",
+        "project_license_scope": "LICENSE is MIT for independently authored Panthera Research project code only; third-party files retain their original licenses.",
         "license_summary": {
             "copyleft_components": ["GPL-2.0-only", "GPL-2.0-or-later", "GPL-2.0-or-later OR LGPL-3.0-or-later", "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later", "BSD-3-Clause OR GPL-2.0-or-later"],
             "permissive_and_file_specific_components": "See each exact package and firmware entry below; upstream expressions are preserved without collapsing alternatives.",

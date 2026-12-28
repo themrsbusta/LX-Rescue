@@ -100,4 +100,4 @@ This release targets x86_64 only. Secure Boot, local persistent storage, automat
 
 ## Licensing
 
-Original Panthera Softwares code is licensed under the MIT License in [`LICENSE`](LICENSE). The bootable image also contains third-party components under their own licenses; they are not relicensed under MIT. Exact package versions, source references, firmware notices, and included license texts are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and `licenses/`.
+Original Panthera Research code is licensed under the MIT License in [`LICENSE`](LICENSE). The bootable image also contains third-party components under their own licenses; they are not relicensed under MIT. Exact package versions, source references, firmware notices, and included license texts are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and `licenses/`.

@@ -121,7 +121,7 @@ release archive. The corresponding source snapshot, upstream commit,
 build provenance are included. The upstream release notes document its
 `autoexec.ipxe` download behavior; LX-Rescue's `pxe/boot.ipxe` is served by the
 PXE host and is not embedded in the iPXE binary. The project's top-level MIT
-license applies only to independently authored Panthera Softwares project code;
+license applies only to independently authored Panthera Research project code;
 third-party components retain their original licenses.
 
 ## Verify and unpack
