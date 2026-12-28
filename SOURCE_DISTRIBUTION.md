@@ -105,14 +105,14 @@ replacement shared objects. The matching sources and original license texts
 are included. No GPL-3-only or GPL-3-or-later Alpine package was identified.
 The GPLv3-family installation-information condition depends on a qualifying
 User Product transaction. This release is a software-only download; no
-consumer hardware transaction by Panthera Research was identified. Reassess
+consumer hardware transaction by Panthera Softwares was identified. Reassess
 if the image is later conveyed preinstalled with consumer hardware.
 
 The original v0.1.0 archive contains 45 firmware blobs. Version 0.2.0 contains
 101 selected blobs; their path, SHA-256, exact upstream `WHENCE` notices, and
 applicable license texts are included under `licenses/firmware/`. The blobs
 remain in the matching binary/initramfs asset. No copyright holder is replaced
-by Panthera Research.
+by Panthera Softwares.
 
 The BIOS and UEFI iPXE binaries are unmodified upstream v2.0.0 files. Their
 hashes were byte-compared against the x86_64 entries in the official upstream
@@ -121,7 +121,7 @@ release archive. The corresponding source snapshot, upstream commit,
 build provenance are included. The upstream release notes document its
 `autoexec.ipxe` download behavior; LX-Rescue's `pxe/boot.ipxe` is served by the
 PXE host and is not embedded in the iPXE binary. The project's top-level MIT
-license applies only to independently authored Panthera Research project code;
+license applies only to independently authored Panthera Softwares project code;
 third-party components retain their original licenses.
 
 ## Verify and unpack

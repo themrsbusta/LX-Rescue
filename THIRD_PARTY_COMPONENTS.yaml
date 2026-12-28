@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "LX-Rescue",
-  "organization": "Panthera Research",
+  "organization": "Panthera Softwares",
   "release": "v0.2.1",
   "audit_basis": {
     "binary_asset": "LX-Rescue-0.2.1-x86_64.tar.gz",
@@ -16,7 +16,7 @@
     "symlink_aliases_to_elf": 328,
     "compiler_used": false
   },
-  "project_license_scope": "LICENSE is MIT for independently authored Panthera Research project code only; third-party files retain their original licenses.",
+  "project_license_scope": "LICENSE is MIT for independently authored Panthera Softwares project code only; third-party files retain their original licenses.",
   "license_summary": {
     "copyleft_components": [
       "GPL-2.0-only",
@@ -1034,7 +1034,7 @@
       "aports_commit": null,
       "license_spdx": "MIT",
       "license_expression": "MIT",
-      "copyright_holder": "Panthera Research, for independently authored LX-Rescue integration files.",
+      "copyright_holder": "Panthera Softwares, for independently authored LX-Rescue integration files.",
       "source_availability": "Upstream source is identified by the exact package version and pinned Alpine aports commit; permissive source is not duplicated in the corresponding-source asset unless specifically listed.",
       "redistribution_requirements": "Retain the original copyright, license and disclaimer notices; preserve upstream license choice and do not relicense under Panthera MIT.",
       "compliance_status": "PASS_NO_CORRESPONDING_SOURCE_OBLIGATION; retain license notices",
@@ -1353,7 +1353,7 @@
       "file_kind": "executable script",
       "license_spdx": "MIT",
       "license_expression": "MIT",
-      "copyright_holder": "Panthera Research, for independently authored LX-Rescue integration files.",
+      "copyright_holder": "Panthera Softwares, for independently authored LX-Rescue integration files.",
       "source_availability": "Exact source path is retained in the LX-Rescue project tree.",
       "redistribution_requirements": "Retain the original copyright, license and disclaimer notices; preserve upstream license choice and do not relicense under Panthera MIT.",
       "compliance_status": "PASS"
@@ -1383,7 +1383,7 @@
       "file_kind": "executable script",
       "license_spdx": "MIT",
       "license_expression": "MIT",
-      "copyright_holder": "Panthera Research, for independently authored LX-Rescue integration files.",
+      "copyright_holder": "Panthera Softwares, for independently authored LX-Rescue integration files.",
       "source_availability": "Exact source path is retained in the LX-Rescue project tree.",
       "redistribution_requirements": "Retain the original copyright, license and disclaimer notices; preserve upstream license choice and do not relicense under Panthera MIT.",
       "compliance_status": "PASS"
@@ -1398,7 +1398,7 @@
       "file_kind": "executable script",
       "license_spdx": "MIT",
       "license_expression": "MIT",
-      "copyright_holder": "Panthera Research, for independently authored LX-Rescue integration files.",
+      "copyright_holder": "Panthera Softwares, for independently authored LX-Rescue integration files.",
       "source_availability": "Exact source path is retained in the LX-Rescue project tree.",
       "redistribution_requirements": "Retain the original copyright, license and disclaimer notices; preserve upstream license choice and do not relicense under Panthera MIT.",
       "compliance_status": "PASS"
@@ -9203,7 +9203,7 @@
       "file_kind": "executable script",
       "license_spdx": "MIT",
       "license_expression": "MIT",
-      "copyright_holder": "Panthera Research, for independently authored LX-Rescue integration files.",
+      "copyright_holder": "Panthera Softwares, for independently authored LX-Rescue integration files.",
       "source_availability": "Exact source path is retained in the LX-Rescue project tree.",
       "redistribution_requirements": "Retain the original copyright, license and disclaimer notices; preserve upstream license choice and do not relicense under Panthera MIT.",
       "compliance_status": "PASS"
@@ -9218,7 +9218,7 @@
       "file_kind": "executable script",
       "license_spdx": "MIT",
       "license_expression": "MIT",
-      "copyright_holder": "Panthera Research, for independently authored LX-Rescue integration files.",
+      "copyright_holder": "Panthera Softwares, for independently authored LX-Rescue integration files.",
       "source_availability": "Exact source path is retained in the LX-Rescue project tree.",
       "redistribution_requirements": "Retain the original copyright, license and disclaimer notices; preserve upstream license choice and do not relicense under Panthera MIT.",
       "compliance_status": "PASS"
